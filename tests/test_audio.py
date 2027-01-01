@@ -41,3 +41,13 @@ def test_files_can_be_saved_and_loaded(tmp_path, ending):
     loaded = audio.load(tmp_path / f"tone.{ending}")
     assert abs(len(loaded) - len(wave)) < 2000  # compressed formats add a little silence
     assert np.abs(loaded).max() == pytest.approx(0.3, abs=0.05)
+
+
+def test_the_upper_band_gets_a_quiet_mirror_image():
+    wave = tone(1, pitch=6_000)
+    spectrum = np.abs(np.fft.rfft(audio.widen(wave, 22_050)))
+    frequencies = np.fft.rfftfreq(22_050, 1 / 22_050)
+    above = frequencies > 8_200
+    assert frequencies[np.argmax(spectrum)] == pytest.approx(6_000, abs=2)
+    assert frequencies[above][np.argmax(spectrum[above])] == pytest.approx(10_000, abs=2)
+    assert 20 * np.log10(spectrum[above].max() / spectrum.max()) == pytest.approx(-10, abs=1)

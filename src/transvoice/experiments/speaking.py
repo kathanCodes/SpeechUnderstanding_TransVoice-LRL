@@ -21,7 +21,7 @@ from transvoice.pipeline import Listener, load_converter
 from transvoice.speaker import SpeakerEncoder
 from transvoice.synthesiser import Synthesiser
 
-STRENGTHS = (0.5, 1.0, 1.5, 2.0)  # how far the voice is moved towards the speaker
+STRENGTHS = (0.0, 0.5, 1.0, 1.5)  # how far the voice is moved towards the speaker
 SAMPLES = (2.0, 4.0, 8.0)  # seconds of the speaker's voice
 DEV_CLIPS = 30
 
@@ -88,6 +88,7 @@ class Laboratory:
         variants = {"synthetic": speech}
         for strength in STRENGTHS:
             variants[f"strength {strength}"] = self.converter.convert(speech, voices["all"], strength)
+        variants["without the upper band"] = self.converter.convert(speech, voices["all"], full_band=False)
         for n in SAMPLES:
             if n in voices:
                 variants[f"sample {n}"] = self.converter.convert(speech, voices[n])

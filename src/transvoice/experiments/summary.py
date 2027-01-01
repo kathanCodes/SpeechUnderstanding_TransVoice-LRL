@@ -175,7 +175,8 @@ def _marked(evidence: float) -> bool:
 
 def _variants(clips: list[dict], target: Language) -> dict[str, dict[str, Value]]:
     """Voice similarity and wrong letters for every setting that was tried."""
-    names = ["synthetic", *(f"strength {s}" for s in STRENGTHS), *(f"sample {n}" for n in SAMPLES)]
+    names = ["synthetic", "without the upper band"]
+    names += [*(f"strength {s}" for s in STRENGTHS), *(f"sample {n}" for n in SAMPLES)]
     table = {}
     for name in names:
         have = [clip for clip in clips if name in clip]

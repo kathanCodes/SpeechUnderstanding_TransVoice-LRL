@@ -19,9 +19,10 @@ import torch
 from torch import Tensor, nn
 from torch.nn.functional import leaky_relu, pad
 
-from transvoice.audio import RATE, match_loudness, resample
+from transvoice.audio import RATE, match_loudness, resample, widen
 
 OWN_RATE, WINDOW, HOP = 22_050, 1024, 256
+NOISE = 0.3  # how much of the spread is used, as in the published converter
 UPSAMPLING = ((8, 16), (8, 16), (2, 4), (2, 4))  # factor and kernel size: 8 · 8 · 2 · 2 = 256 samples
 KERNELS, DILATIONS = (3, 7, 11), (1, 3, 5)
 
@@ -96,6 +97,7 @@ class Flow(nn.Module):
 
     def __init__(self, channels: int, voice: int, layers: int = 4, couplings: int = 4):
         super().__init__()
+        self.channels = channels
         # In the published weights the turns have numbers too, so the couplings are 0, 2, 4 and 6
         self.flows = nn.ModuleDict({str(2 * i): Coupling(channels, voice, layers) for i in range(couplings)})
 
@@ -180,33 +182,38 @@ class VoiceConverter(nn.Module):
         self.ref_enc = VoiceEncoder(bins, voice)
         self.eval()
 
-    def forward(self, spectrum: Tensor, old: Tensor, new: Tensor) -> Tensor:
+    def forward(self, spectrum: Tensor, old: Tensor, new: Tensor, noise: Tensor | float = 0.0) -> Tensor:
         none = torch.zeros_like(old)  # the encoder and the decoder are not told whose voice it is
-        z, _ = self.enc_q(spectrum, none)  # the mean, without noise, so that the result is repeatable
-        without_voice = self.flow(z, old)
+        mean, spread = self.enc_q(spectrum, none)
+        without_voice = self.flow(mean + noise * spread, old)
         return self.dec(self.flow(without_voice, new, backwards=True), none)
 
     @torch.inference_mode()
     def describe(self, wave: np.ndarray) -> Tensor:
         """The voice of a recording, as the converter needs it."""
-        return self.ref_enc(self._spectrum(wave))
+        return self.ref_enc(self._spectrum(resample(wave, RATE, OWN_RATE)))
 
     @torch.inference_mode()
-    def convert(self, speech: np.ndarray, voice: Tensor, strength: float = 1.0) -> np.ndarray:
+    def convert(
+        self, speech: np.ndarray, voice: Tensor, strength: float = 1.0, full_band: bool = True
+    ) -> np.ndarray:
         """Say the same with another voice, given by `describe`.
 
         With a strength of 0 the voice stays. Above 1 the difference between the voices is exaggerated.
         """
-        old = self.describe(speech)
-        converted = self(self._spectrum(speech), old, old + strength * (voice - old))[0].numpy()
+        wave = np.pad(speech, (0, max(RATE // 10 - len(speech), 0)))
+        spectrum = self._spectrum(widen(wave, OWN_RATE) if full_band else resample(wave, RATE, OWN_RATE))
+        old = self.ref_enc(spectrum)
+        size = (1, self.flow.channels, spectrum.shape[2])
+        noise = NOISE * torch.randn(size, generator=torch.Generator().manual_seed(0))  # always the same
+        converted = self(spectrum, old, old + strength * (voice - old), noise)[0].numpy()
         converted = resample(converted, OWN_RATE, RATE)[: len(speech)]
         return match_loudness(np.pad(converted, (0, len(speech) - len(converted))), speech)
 
     @staticmethod
     def _spectrum(wave: np.ndarray) -> Tensor:
-        wave = resample(np.asarray(wave, np.float32), RATE, OWN_RATE)
         wave = np.pad(wave, (0, max(WINDOW - len(wave), 0)))  # the margins need a minimal length
-        return spectrogram(torch.from_numpy(wave.copy())[None])
+        return spectrogram(torch.from_numpy(np.array(wave, np.float32))[None])
 
     def load_published(self, weights: dict[str, Tensor]) -> VoiceConverter:
         """The published weights are split into a length g and a direction v ("weight normalisation")."""

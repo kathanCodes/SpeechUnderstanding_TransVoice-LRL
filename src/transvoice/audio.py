@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
-from scipy.signal import resample_poly
+from scipy.signal import butter, resample_poly, sosfiltfilt
 
 RATE = 16_000
 _FRAME = 320  # 20 ms
@@ -18,6 +18,20 @@ def resample(wave: np.ndarray, rate: int, new_rate: int = RATE) -> np.ndarray:
         return wave
     common = gcd(rate, new_rate)
     return resample_poly(wave, new_rate // common, rate // common).astype(np.float32)
+
+
+def widen(wave: np.ndarray, rate: int, decibels: float = -10.0) -> np.ndarray:
+    """Resample to a higher rate and fill the band above 8 kHz with a quiet mirror image of the one below.
+
+    At 16,000 samples per second there is nothing above 8 kHz. A network that was trained on fuller sound
+    is not used to that silence.
+    """
+    high = 3 * RATE
+    wave = resample(wave, RATE, high)
+    mirror = 2 * wave * np.cos(2 * np.pi * np.arange(len(wave)) / 3)  # 8 kHz - f becomes 8 kHz + f
+    band = butter(8, [RATE / 2, 11_000], "bandpass", fs=high, output="sos")
+    filled = wave + 10 ** (decibels / 20) * sosfiltfilt(band, mirror)
+    return resample(filled.astype(np.float32), high, rate)
 
 
 def load(path: Path | str) -> np.ndarray:
