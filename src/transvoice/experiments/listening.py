@@ -20,7 +20,7 @@ from transvoice.metrics import error_rate
 from transvoice.pipeline import FOLDER, TRANSCRIPTS
 from transvoice.recogniser import Recogniser
 
-WEIGHTS, BONUSES = (0.3, 0.5, 0.7, 0.9, 1.2), (0.0, 0.5, 1.0, 1.5, 2.0, 2.5)
+WEIGHTS, BONUSES = (0.3, 0.5, 0.7, 0.9, 1.2, 1.5), (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
 TEXT_SIZES = (100_000, 1_000_000, 10_000_000)  # letters
 ORDERS = (2, 3, 4, 5, 6, 7)
 
