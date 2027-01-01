@@ -1,0 +1,145 @@
+name: Evaluate
+
+# Repeats all measurements of the report on GitHub's computers, which are free for public repositories.
+# Start it under Actions, or by pushing to the branch "evaluate" ("evaluate-quick" for a few sentences).
+# The results are saved on the branch "evaluation-results".
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Number of sentences (empty for all of them)
+        required: false
+  push:
+    branches: [evaluate, evaluate-quick]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evaluate
+  cancel-in-progress: true
+
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  LIMIT: ${{ inputs.limit || (github.ref_name == 'evaluate-quick' && '3') || '' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  listening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [asm, ory, hin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install
+      - run: |
+          mkdir -p runs
+          transvoice evaluate listening ${{ matrix.language }} ${LIMIT:+--limit $LIMIT} 2>&1 \
+            | tee runs/listening-${{ matrix.language }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: listening-${{ matrix.language }}
+          path: runs
+
+  translating:
+    needs: listening
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        direction: [asm hin, ory hin, hin asm, hin ory]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install
+      - uses: actions/download-artifact@v4
+        with:
+          path: runs
+          merge-multiple: true
+      - run: |
+          name=translating-$(tr ' ' - <<< '${{ matrix.direction }}')
+          echo "name=$name" >> "$GITHUB_ENV"
+          transvoice evaluate translating ${{ matrix.direction }} ${LIMIT:+--limit $LIMIT} 2>&1 \
+            | tee "runs/$name.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.name }}
+          path: runs/${{ env.name }}.*
+
+  speaking:
+    needs: translating
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        direction: [asm hin, ory hin, hin asm, hin ory]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install
+      - uses: actions/download-artifact@v4
+        with:
+          path: runs
+          merge-multiple: true
+          pattern: translating-*
+      - run: |
+          name=speaking-$(tr ' ' - <<< '${{ matrix.direction }}')
+          echo "name=$name" >> "$GITHUB_ENV"
+          transvoice evaluate speaking ${{ matrix.direction }} ${LIMIT:+--limit $LIMIT} 2>&1 \
+            | tee "runs/$name.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.name }}
+          path: runs/${{ env.name }}.*
+
+  comparing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        direction: [asm hin, ory hin, hin asm, hin ory]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install
+      - run: |
+          name=comparing-$(tr ' ' - <<< '${{ matrix.direction }}')
+          echo "name=$name" >> "$GITHUB_ENV"
+          mkdir -p runs
+          transvoice evaluate comparing ${{ matrix.direction }} ${LIMIT:+--limit $LIMIT} 2>&1 \
+            | tee "runs/$name.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.name }}
+          path: runs/${{ env.name }}.*
+
+  results:
+    needs: [listening, translating, speaking, comparing]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: runs
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan evaluation-results
+          git add --force runs
+          git commit --quiet --message "Results of run ${{ github.run_id }}"
+          git push --force origin evaluation-results
