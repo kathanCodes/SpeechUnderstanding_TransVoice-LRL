@@ -23,7 +23,9 @@ def convert(folder: Path) -> Path:
     if not (folder / "model.bin").exists():
         name, revision = models.TRANSLATOR
         source = snapshot_download(name, revision=revision, allow_patterns=["*.json", "*.bin", "*.model"])
-        TransformersConverter(source, low_cpu_mem_usage=True).convert(str(folder), "int8", force=True)
+        TransformersConverter(source, low_cpu_mem_usage=True).convert(
+            str(folder), quantization="int8", force=True
+        )
     return folder
 
 

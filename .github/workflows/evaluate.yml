@@ -39,6 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/install
+        with:
+          extras: "[evaluate]"
       - run: |
           mkdir -p runs
           transvoice evaluate listening ${{ matrix.language }} ${LIMIT:+--limit $LIMIT} 2>&1 \
@@ -60,6 +62,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/install
+        with:
+          extras: "[evaluate]"
       - uses: actions/download-artifact@v4
         with:
           path: runs
@@ -86,6 +90,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/install
+        with:
+          extras: "[evaluate]"
       - uses: actions/download-artifact@v4
         with:
           path: runs
@@ -112,6 +118,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/install
+        with:
+          extras: "[evaluate]"
       - run: |
           name=comparing-$(tr ' ' - <<< '${{ matrix.direction }}')
           echo "name=$name" >> "$GITHUB_ENV"

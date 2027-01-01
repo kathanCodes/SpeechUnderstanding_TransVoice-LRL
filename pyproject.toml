@@ -24,7 +24,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-app = ["gradio>=5"]
+app = ["gradio>=6"]
+evaluate = ["protobuf>=5"]
 report = ["matplotlib>=3.9"]
 dev = ["jiwer>=4", "matplotlib>=3.9", "pytest>=8", "ruff>=0.9", "sacrebleu>=2.5"]
 
