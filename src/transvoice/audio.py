@@ -78,11 +78,10 @@ def parts(wave: np.ndarray, longest: float = 20.0) -> list[np.ndarray]:
     return [trim(part) for part in (*found, wave) if len(part) >= RATE // 4 and is_speech(part).any()]
 
 
-def match_loudness(wave: np.ndarray, reference: np.ndarray) -> np.ndarray:
-    """Make the speech as loud as in the reference, without clipping. Silence doesn't count."""
-
-    def level(x: np.ndarray) -> float:
-        return float(_levels(x)[is_speech(x)].mean()) if is_speech(x).any() else -25.0
-
-    gain = 10 ** ((level(reference) - level(wave)) / 20)
+def normal_loudness(wave: np.ndarray, decibels: float = -20.0) -> np.ndarray:
+    """Make speech as loud as usual, without clipping. Silence doesn't count."""
+    speech = is_speech(wave)
+    if not speech.any():
+        return wave
+    gain = 10 ** ((decibels - float(_levels(wave)[speech].mean())) / 20)
     return wave * min(gain, 0.95 / max(float(np.abs(wave).max()), 1e-6))

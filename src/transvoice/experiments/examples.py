@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
@@ -31,8 +32,8 @@ def make(chosen: dict[tuple[str, str], list[int]], folder: Path) -> None:
         for sentence in sentences:
             wave = audio.trim(waves[clips[sentence].file])
             result = interpreter(wave)
-            speech = {"original": wave, "standard": result.speech(False), "own": result.speech()}
-            speech["original"] = audio.match_loudness(wave, speech["standard"])
+            speech = {"original": audio.normal_loudness(wave)}
+            speech |= {"standard": result.speech(False), "own": result.speech()}
             name, speaker = f"{source_code}-{target_code}-{sentence}", judge.embed(wave)
             for kind, sound in speech.items():
                 audio.save(sounds / f"{name}-{kind}.mp3", sound)
@@ -54,6 +55,16 @@ def make(chosen: dict[tuple[str, str], list[int]], folder: Path) -> None:
             print(name, examples[-1]["similarity"], flush=True)
     text = json.dumps(examples, ensure_ascii=False, indent=1)
     (folder / "examples.json").write_text(text + "\n", encoding="utf-8")
+    (folder / "pattern.js").write_text(pattern_module(), encoding="utf-8")
+    references = {kind: reference(speech[kind]) for kind in ("original", "own")}
+    (folder / "tests" / "reference.json").write_text(json.dumps(references, indent=1) + "\n")
+
+
+def reference(wave: np.ndarray) -> dict:
+    """Three seconds of sound and the evidence that Python finds in it. The page must find the same."""
+    samples = np.round(wave[: 3 * audio.RATE] * 32_767).astype("<i2")
+    found = watermark.find(samples.astype(np.float32) / 32_768)
+    return {"samples": base64.b64encode(samples.tobytes()).decode(), "evidence": found.evidence}
 
 
 def _bars(wave: np.ndarray) -> list[int]:

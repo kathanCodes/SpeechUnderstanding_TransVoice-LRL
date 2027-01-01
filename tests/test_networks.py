@@ -29,11 +29,17 @@ def test_the_flow_can_be_run_backwards(converter):
     torch.testing.assert_close(back, x, atol=1e-5, rtol=1e-5)
 
 
-def test_the_result_is_as_long_and_as_loud_as_the_speech(converter):
+def test_the_result_has_the_same_length_and_a_normal_loudness(converter):
     speech = noise(1.7)
     result = converter.convert(speech, converter.describe(noise(2, 1)))
     assert len(result) == len(speech)
     assert np.sqrt(np.mean(result**2)) == pytest.approx(0.1, rel=0.3)
+
+
+def test_quiet_speech_is_converted_as_well_as_loud_speech(converter):
+    voice = converter.describe(noise(2, 1))
+    a, b = (converter.convert(loudness * noise(1), voice) for loudness in (0.001, 1))
+    np.testing.assert_allclose(a, b, atol=1e-3)
 
 
 def test_without_strength_the_other_voice_has_no_influence(converter):

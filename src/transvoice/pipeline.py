@@ -41,11 +41,6 @@ def language_model(language: Language, alphabet: str, folder: Path = FOLDER) -> 
     return CharacterLM.load(path)
 
 
-def load_converter() -> VoiceConverter:
-    path = models.file(models.CONVERTER, "converter/checkpoint.pth")
-    return VoiceConverter().load_published(torch.load(path, map_location="cpu", weights_only=True)["model"])
-
-
 class Listener:
     """Recogniser and language model of one language."""
 
@@ -63,6 +58,24 @@ class Listener:
         if self.lm is None:
             return beam_search(emissions, self.alphabet, best=best)
         return beam_search(emissions, self.alphabet, self.lm, **self.tuned, best=best)
+
+
+class Speaker:
+    """Synthesiser of one language, and the network that changes its voice."""
+
+    def __init__(self, language: Language):
+        self.synthesiser = Synthesiser(language)
+        weights = models.file(models.CONVERTER, "converter/checkpoint.pth")
+        self.converter = VoiceConverter().load_published(
+            torch.load(weights, map_location="cpu", weights_only=True)["model"]
+        )
+
+    def say(self, words: str) -> np.ndarray:
+        """In the standard voice, which is that of the synthesiser."""
+        return watermark.mark(audio.normal_loudness(self.synthesiser.speak(words)))
+
+    def change_voice(self, speech: np.ndarray, voice: torch.Tensor) -> np.ndarray:
+        return watermark.mark(self.converter.convert(speech, voice))
 
 
 @dataclass(frozen=True)
@@ -131,13 +144,12 @@ class TransVoice:
         self.source, self.target = source, target
         self.listener = Listener(source, folder, adapter)
         self.translator = Translator(folder / "nllb-int8")
-        self.synthesiser = Synthesiser(target)
-        self.converter = load_converter()
+        self.speaker = Speaker(target)
 
     def __call__(self, wave: np.ndarray, own_voice: bool = True) -> Result:
         """Translate a recording of any length. All speech that is made here carries the watermark."""
         result = Result()
-        voice = self.converter.describe(audio.trim(wave))
+        voice = self.speaker.converter.describe(audio.trim(wave))
         for part in audio.parts(wave):
             with result.timed("listening"):
                 heard = self.listener.hear(part, TRANSCRIPTS)
@@ -147,10 +159,9 @@ class TransVoice:
                 found = guesses(self.translator, heard, self.source, self.target, TRANSLATIONS)
                 translation = vote(found, **settings()["voting"])
             with result.timed("speaking"):
-                standard = audio.match_loudness(self.synthesiser.speak(translation), part)
-            own = None
+                standard, own = self.speaker.say(translation), None
             if own_voice:
                 with result.timed("changing the voice"):
-                    own = watermark.mark(self.converter.convert(standard, voice))
-            result.parts.append(Part(heard[0].text, translation, watermark.mark(standard), own))
+                    own = self.speaker.change_voice(standard, voice)
+            result.parts.append(Part(heard[0].text, translation, standard, own))
         return result

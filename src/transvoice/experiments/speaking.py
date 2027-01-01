@@ -17,9 +17,8 @@ from transvoice.ctc import greedy
 from transvoice.experiments import SPLITS
 from transvoice.experiments.translating import elect, tune
 from transvoice.languages import get
-from transvoice.pipeline import Listener, load_converter
+from transvoice.pipeline import Listener, Speaker
 from transvoice.speaker import SpeakerEncoder
-from transvoice.synthesiser import Synthesiser
 
 STRENGTHS = (0.0, 0.5, 1.0, 1.5)  # how far the voice is moved towards the speaker
 SAMPLES = (2.0, 4.0, 8.0)  # seconds of the speaker's voice
@@ -61,8 +60,8 @@ TREATMENTS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
 class Laboratory:
     def __init__(self, source: str, target: str):
         self.source, self.target = get(source), get(target)
-        self.synthesiser = Synthesiser(self.target)
-        self.converter = load_converter()
+        self.speaker = Speaker(self.target)
+        self.converter = self.speaker.converter
         self.judge = load_judge()
         self.listener = Listener(self.target)
 
@@ -84,7 +83,7 @@ class Laboratory:
 
     def dev(self, item: dict, wave: np.ndarray, words: str) -> dict:
         """One sentence in many variants, to choose the settings."""
-        speaker, speech, voices = self.judge.embed(wave), self.synthesiser.speak(words), self.voices(wave)
+        speaker, speech, voices = self.judge.embed(wave), self.speaker.say(words), self.voices(wave)
         variants = {"synthetic": speech}
         for strength in STRENGTHS:
             variants[f"strength {strength}"] = self.converter.convert(speech, voices["all"], strength)
@@ -97,14 +96,14 @@ class Laboratory:
 
     def test(self, item: dict, wave: np.ndarray, other: np.ndarray | None, words: str) -> dict:
         """One sentence as users get it, with everything that it is compared with."""
-        speaker, speech = self.judge.embed(wave), self.synthesiser.speak(words)
-        own = watermark.mark(self.converter.convert(speech, self.converter.describe(wave)))
+        speaker, speech = self.judge.embed(wave), self.speaker.say(words)
+        own = self.speaker.change_voice(speech, self.converter.describe(wave))
         middle = len(wave) // 2
         halves = [self.judge.embed(half) for half in (wave[:middle], wave[middle:])]
         return {
             "sentence": item["sentence"],
             "said": words,
-            "unspeakable": self.synthesiser.unspeakable(words),
+            "unspeakable": self.speaker.synthesiser.unspeakable(words),
             "seconds": [round(len(wave) / audio.RATE, 2), round(len(speech) / audio.RATE, 2)],
             "synthetic": self.examine(speech, speaker),
             "own": self.examine(own, speaker),

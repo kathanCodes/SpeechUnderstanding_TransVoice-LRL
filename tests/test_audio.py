@@ -28,10 +28,11 @@ def test_a_recording_without_speech_has_no_parts():
     assert audio.parts(silence(0.1)) == []
 
 
-def test_loudness_is_matched_without_clipping():
-    quiet, loud = tone(1, 0.01), tone(1, 0.5)
-    assert np.abs(audio.match_loudness(quiet, loud)).max() == pytest.approx(0.5, abs=0.02)
-    assert np.abs(audio.match_loudness(loud, tone(1, 1.0) * 3)).max() <= 0.951
+def test_quiet_and_loud_speech_become_equally_loud():
+    quiet, loud = (audio.normal_loudness(tone(1, loudness)) for loudness in (0.001, 0.9))
+    np.testing.assert_allclose(quiet, loud, atol=1e-4)
+    assert np.abs(audio.normal_loudness(tone(1), decibels=0)).max() <= 0.951  # no clipping
+    assert not audio.normal_loudness(silence(1)).any()
 
 
 @pytest.mark.parametrize("ending", ["wav", "flac", "mp3", "ogg"])

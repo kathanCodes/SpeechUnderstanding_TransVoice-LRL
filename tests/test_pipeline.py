@@ -4,7 +4,7 @@ import pytest
 from transvoice import audio, cli, pipeline, watermark
 from transvoice.ctc import Hypothesis
 from transvoice.languages import LANGUAGES, get
-from transvoice.pipeline import Guess, TransVoice, vote
+from transvoice.pipeline import Guess, Speaker, TransVoice, vote
 
 
 class Listener:
@@ -26,7 +26,7 @@ class Translator:
 
 class Synthesiser:
     def speak(self, sentence):
-        return np.random.default_rng(0).normal(0, 0.1, 5 * audio.RATE).astype(np.float32)
+        return np.random.default_rng(0).normal(0, 0.01, 5 * audio.RATE).astype(np.float32)
 
 
 class Converter:
@@ -35,6 +35,7 @@ class Converter:
 
     def convert(self, speech, voice):
         assert voice == "voice"
+        assert np.sqrt(np.mean(speech**2)) == pytest.approx(0.1, rel=0.1)  # quiet speech confuses it
         return speech[::-1].copy()
 
 
@@ -43,7 +44,8 @@ def interpreter():
     made = TransVoice.__new__(TransVoice)
     made.source, made.target = get("asm"), get("hin")
     made.listener, made.translator = Listener(), Translator()
-    made.synthesiser, made.converter = Synthesiser(), Converter()
+    made.speaker = Speaker.__new__(Speaker)
+    made.speaker.synthesiser, made.speaker.converter = Synthesiser(), Converter()
     return made
 
 

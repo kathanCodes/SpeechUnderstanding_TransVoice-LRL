@@ -19,7 +19,7 @@ import torch
 from torch import Tensor, nn
 from torch.nn.functional import leaky_relu, pad
 
-from transvoice.audio import RATE, match_loudness, resample, widen
+from transvoice.audio import RATE, normal_loudness, resample, widen
 
 OWN_RATE, WINDOW, HOP = 22_050, 1024, 256
 NOISE = 0.3  # how much of the spread is used, as in the published converter
@@ -191,7 +191,7 @@ class VoiceConverter(nn.Module):
     @torch.inference_mode()
     def describe(self, wave: np.ndarray) -> Tensor:
         """The voice of a recording, as the converter needs it."""
-        return self.ref_enc(self._spectrum(resample(wave, RATE, OWN_RATE)))
+        return self.ref_enc(self._spectrum(wave))
 
     @torch.inference_mode()
     def convert(
@@ -201,18 +201,19 @@ class VoiceConverter(nn.Module):
 
         With a strength of 0 the voice stays. Above 1 the difference between the voices is exaggerated.
         """
-        wave = np.pad(speech, (0, max(RATE // 10 - len(speech), 0)))
-        spectrum = self._spectrum(widen(wave, OWN_RATE) if full_band else resample(wave, RATE, OWN_RATE))
+        spectrum = self._spectrum(speech, full_band)
         old = self.ref_enc(spectrum)
         size = (1, self.flow.channels, spectrum.shape[2])
         noise = NOISE * torch.randn(size, generator=torch.Generator().manual_seed(0))  # always the same
         converted = self(spectrum, old, old + strength * (voice - old), noise)[0].numpy()
         converted = resample(converted, OWN_RATE, RATE)[: len(speech)]
-        return match_loudness(np.pad(converted, (0, len(speech) - len(converted))), speech)
+        return normal_loudness(np.pad(converted, (0, len(speech) - len(converted))))
 
     @staticmethod
-    def _spectrum(wave: np.ndarray) -> Tensor:
-        wave = np.pad(wave, (0, max(WINDOW - len(wave), 0)))  # the margins need a minimal length
+    def _spectrum(wave: np.ndarray, full_band: bool = False) -> Tensor:
+        # The networks know speech of normal loudness, and they need at least a tenth of a second
+        wave = normal_loudness(np.pad(np.asarray(wave, np.float32), (0, max(RATE // 10 - len(wave), 0))))
+        wave = widen(wave, OWN_RATE) if full_band else resample(wave, RATE, OWN_RATE)
         return spectrogram(torch.from_numpy(np.array(wave, np.float32))[None])
 
     def load_published(self, weights: dict[str, Tensor]) -> VoiceConverter:
