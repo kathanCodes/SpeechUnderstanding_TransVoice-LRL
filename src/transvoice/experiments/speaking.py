@@ -14,7 +14,6 @@ import torch
 
 from transvoice import audio, data, models, watermark
 from transvoice.ctc import greedy
-from transvoice.experiments import SPLITS
 from transvoice.experiments.translating import elect, tune
 from transvoice.languages import get
 from transvoice.pipeline import Listener, Speaker
@@ -65,14 +64,17 @@ class Laboratory:
         self.judge = load_judge()
         self.listener = Listener(self.target)
 
-    def examine(self, speech: np.ndarray, speaker: np.ndarray) -> dict:
-        """How much does it sound like the speaker, and what does a listener write down?"""
+    def examine(self, speech: np.ndarray) -> dict:
+        """Whose voice is it, and what does a listener write down?"""
         emissions = self.listener.recogniser.emissions(speech)
         return {
-            "similarity": round(float(self.judge.embed(speech) @ speaker), 4),
+            "voice": self.vector(speech),
             "greedy": greedy(emissions, self.listener.alphabet),
             "heard": self.listener.decode(emissions)[0].text,
         }
+
+    def vector(self, wave: np.ndarray) -> list[float]:
+        return [round(float(value), 4) for value in self.judge.embed(wave)]
 
     def voices(self, wave: np.ndarray) -> dict:
         """The voice as a whole, and as known from shorter samples."""
@@ -83,7 +85,7 @@ class Laboratory:
 
     def dev(self, item: dict, wave: np.ndarray, words: str) -> dict:
         """One sentence in many variants, to choose the settings."""
-        speaker, speech, voices = self.judge.embed(wave), self.speaker.say(words), self.voices(wave)
+        speech, voices = self.speaker.say(words), self.voices(wave)
         variants = {"synthetic": speech}
         for strength in STRENGTHS:
             variants[f"strength {strength}"] = self.converter.convert(speech, voices["all"], strength)
@@ -91,24 +93,24 @@ class Laboratory:
         for n in SAMPLES:
             if n in voices:
                 variants[f"sample {n}"] = self.converter.convert(speech, voices[n])
-        examined = {name: self.examine(variant, speaker) for name, variant in variants.items()}
-        return {"sentence": item["sentence"], "said": words, **examined}
+        examined = {name: self.examine(variant) for name, variant in variants.items()}
+        return {"sentence": item["sentence"], "said": words, "recording": self.vector(wave), **examined}
 
-    def test(self, item: dict, wave: np.ndarray, other: np.ndarray | None, words: str) -> dict:
-        """One sentence as users get it, with everything that it is compared with."""
-        speaker, speech = self.judge.embed(wave), self.speaker.say(words)
+    def test(self, item: dict, wave: np.ndarray, words: str) -> dict:
+        """One sentence as users get it."""
+        speech = self.speaker.say(words)
         own = self.speaker.change_voice(speech, self.converter.describe(wave))
         middle = len(wave) // 2
-        halves = [self.judge.embed(half) for half in (wave[:middle], wave[middle:])]
         return {
             "sentence": item["sentence"],
+            "gender": item["gender"],
             "said": words,
             "unspeakable": self.speaker.synthesiser.unspeakable(words),
             "seconds": [round(len(wave) / audio.RATE, 2), round(len(speech) / audio.RATE, 2)],
-            "synthetic": self.examine(speech, speaker),
-            "own": self.examine(own, speaker),
-            "same_speaker": round(float(halves[0] @ halves[1]), 4),
-            "other_speaker": None if other is None else round(float(self.judge.embed(other) @ speaker), 4),
+            "recording": self.vector(wave),
+            "halves": [self.vector(half) for half in (wave[:middle], wave[middle:])],
+            "synthetic": self.examine(speech),
+            "own": self.examine(own),
             "mark": {
                 name: round(watermark.find(treat(own)).evidence, 2) for name, treat in TREATMENTS.items()
             },
@@ -122,22 +124,12 @@ def run(source: str, target: str, translating: list[dict], limit: int | None = N
     (items,) = (r["clips"] for r in translating if (r["source"], r["target"]) == (source, target))
     laboratory = Laboratory(source, target)
     results = {}
-    for split in SPLITS:
+    for split, examine in (("dev", laboratory.dev), ("test", laboratory.test)):
         chosen = items[split][: limit or (DEV_CLIPS if split == "dev" else None)]
         words = elect(chosen, "several", **voting)
-        everyone = data.clips(laboratory.source, split)
-        mine = {clip.file: clip for clip in everyone}
-        others = {item["file"]: data.other_reader(mine[item["file"]], everyone) for item in chosen}
-        files = [*others, *(other.file for other in others.values() if other)]
-        waves = {
-            name: audio.trim(wave) for name, wave in data.recordings(laboratory.source, split, files).items()
-        }
-        results[split] = []
-        for item, line in zip(chosen, words, strict=True):
-            wave, other = waves[item["file"]], others[item["file"]]
-            if split == "dev":
-                results[split].append(laboratory.dev(item, wave, line))
-            else:
-                second = waves[other.file] if other else None
-                results[split].append(laboratory.test(item, wave, second, line))
+        waves = data.recordings(laboratory.source, split, [item["file"] for item in chosen])
+        results[split] = [
+            examine(item, audio.trim(waves[item["file"]]), line)
+            for item, line in zip(chosen, words, strict=True)
+        ]
     return {"source": source, "target": target, "voting": voting, "clips": results}

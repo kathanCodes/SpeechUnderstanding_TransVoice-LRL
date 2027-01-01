@@ -64,14 +64,6 @@ def parallel(languages: Iterable[Language], split: str) -> dict[str, list[Clip]]
     return {code: [table[sentence] for sentence in common] for code, table in first.items()}
 
 
-def other_reader(clip: Clip, candidates: Iterable[Clip]) -> Clip | None:
-    """Another recording of the same sentence. FLEURS had each sentence read by different people."""
-    for other in candidates:
-        if (other.sentence, other.gender) == (clip.sentence, clip.gender) and other.file != clip.file:
-            return other
-    return None
-
-
 def recordings(language: Language, split: str, files: Iterable[str]) -> dict[str, np.ndarray]:
     """The sound of some recordings, by file name."""
     wanted, found = set(files), {}

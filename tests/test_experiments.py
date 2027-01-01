@@ -25,6 +25,10 @@ def damaged(line, share, rng):
     return " ".join(rng.choice(WORDS) if rng.random() < share else word for word in line.split())
 
 
+def unit(vector):
+    return (vector / np.linalg.norm(vector)).round(4).tolist()
+
+
 @pytest.fixture(scope="module")
 def runs(tmp_path_factory):
     """Invented results in which every step does as well as its numbers say."""
@@ -65,29 +69,36 @@ def runs(tmp_path_factory):
         }
         save(f"translating-{source}-{target}", {"source": source, "target": target, "clips": clips})
 
-        def voice(line, similarity, share):
+        def examined(line, person, closeness, share):
+            """A voice between that of the person (1) and the same stranger for everyone (0)."""
             text = damaged(line, share, rng)
-            return {"similarity": similarity + rng.normal(0, 0.05), "greedy": text, "heard": text}
+            mixture = closeness * person + (1 - closeness) * np.eye(192)[-1]
+            return {"voice": unit(mixture), "greedy": text, "heard": text}
 
         variants = ["synthetic", "without the upper band"]
         variants += [*(f"strength {s}" for s in STRENGTHS), *(f"sample {n}" for n in SAMPLES)]
-        spoken = {
-            "dev": [{"said": x} | {v: voice(x, 0.3, 0.2) for v in variants} for x in lines["dev"][:10]],
-            "test": [
+        spoken = {"dev": [], "test": []}
+        for line in lines["dev"]:
+            person = rng.normal(size=192) / 192**0.5
+            tried = {name: examined(line, person, 0.3, 0.2) for name in variants}
+            spoken["dev"].append({"said": line, "recording": unit(person)} | tried)
+        for i, line in enumerate(lines["test"]):
+            if i % 4 == 0:  # everyone read four sentences
+                person = rng.normal(size=192) / 192**0.5
+            spoken["test"].append(
                 {
                     "said": line,
+                    "gender": "MALE",
                     "unspeakable": "",
                     "seconds": [5.0, 4.0],
-                    "synthetic": voice(line, 0.05, 0.1),
-                    "own": voice(line, 0.4, 0.3),
-                    "same_speaker": 0.8,
-                    "other_speaker": None if i % 3 else 0.1,
+                    "recording": unit(person + rng.normal(size=192) / 50),
+                    "halves": [unit(person), unit(person)],
+                    "synthetic": examined(line, person, 0.0, 0.1),
+                    "own": examined(line, person, 0.6, 0.3),
                     "mark": {name: 2.0 if name == "faster" else 12.0 for name in TREATMENTS},
                     "mark_in_recording": 2.5,
                 }
-                for i, line in enumerate(lines["test"])
-            ],
-        }
+            )
         save(f"speaking-{source}-{target}", {"source": source, "target": target, "clips": spoken})
     save("comparing-asm-hin", {"translated": lines["test"], "seconds_per_sentence": 5.0})
     return folder
@@ -113,8 +124,13 @@ def test_the_summary_says_what_is_in_the_results(runs):
     assert "end_to_end" not in found["translating"]["hin-ory"]["chrf"]  # this file is missing
 
     speaking = found["speaking"]["hin-asm"]
-    assert speaking["accepted"]["own"][0] > 90
-    assert speaking["accepted"]["synthetic"][0] < 50
+    closeness = {name: value[0] for name, value in speaking["similarity"].items()}
+    assert closeness["same_speaker"] == pytest.approx(1, abs=0.01)
+    assert closeness["own"] > 0.7 > 0.1 > abs(closeness["synthetic"])
+    assert abs(closeness["other_speaker"]) < 0.05  # recordings of the same person don't count as strangers
+    assert speaking["identified"]["own"][0] == 100
+    assert speaking["identified"]["synthetic"][0] < 30
+    assert speaking["strangers_accepted"] < 5
     assert speaking["letter_errors"]["own"][0] > speaking["letter_errors"]["synthetic"][0]
     assert speaking["mark_found"]["opus"] == 100
     assert speaking["mark_found"]["faster"] == 0

@@ -16,6 +16,8 @@ from transvoice.experiments.translating import elect, tune
 from transvoice.languages import DIRECTIONS, Language, get
 
 Value = list[float]  # the value and its 95 % interval
+ACCEPTED = 0.25  # the similarity at which SpeechBrain takes two voices for the same by default
+SAME_PERSON = 0.5
 
 
 def summarise(folder: Path) -> dict:
@@ -65,7 +67,7 @@ def _difference(measure: Callable, better: np.ndarray, worse: np.ndarray, relati
 
 
 def _average(values: Sequence[float]) -> Value:
-    counts = np.array([v for v in values if v is not None], float)[:, None]
+    counts = np.asarray(values, float)[:, None]
     draws = metrics.bootstrap(np.mean, [counts])
     return [float(counts.mean()), *metrics.interval(draws[:, 0])]
 
@@ -135,19 +137,11 @@ def _speaking(found: dict, references: list[str]) -> dict:
     references = references[: len(clips)]
     said = [clip["said"] for clip in clips]
     voices = ("synthetic", "own")
-    others = [clip["other_speaker"] for clip in clips if clip["other_speaker"] is not None]
-    threshold = float(np.percentile(others, 95))
     marks = {name: [clip["mark"][name] for clip in clips] for name in TREATMENTS}
     letters = sum(len(line) for line in said)
     return {
         "sentences": len(clips),
-        "similarity": {voice: _average([clip[voice]["similarity"] for clip in clips]) for voice in voices}
-        | {name: _average([clip[name] for clip in clips]) for name in ("same_speaker", "other_speaker")},
-        "threshold": threshold,
-        "accepted": {
-            voice: _average([100.0 * (clip[voice]["similarity"] > threshold) for clip in clips])
-            for voice in voices
-        },
+        **_voices(clips),
         "letter_errors": _values(
             metrics.error_rate,
             {voice: errors(said, [clip[voice]["greedy"] for clip in clips], target) for voice in voices},
@@ -169,6 +163,41 @@ def _speaking(found: dict, references: list[str]) -> dict:
     }
 
 
+def _voices(clips: list[dict]) -> dict:
+    """Does the translation sound like the speaker? Strangers and the speakers themselves are the scale.
+
+    FLEURS doesn't say who is speaking, and the same person read several sentences. So two recordings
+    count as one person if the judge finds them more similar than SAME_PERSON.
+    """
+    people = np.array([clip["recording"] for clip in clips])
+    among = people @ people.T
+    same = among > SAME_PERSON
+    gender = np.array([clip["gender"] for clip in clips])
+    strangers = ~same & (gender[:, None] == gender)
+    halves = np.array([clip["halves"] for clip in clips])
+    result = {
+        "similarity": {
+            "other_speaker": _average(
+                [float(row[mask].mean()) for row, mask in zip(among, strangers, strict=True) if mask.any()]
+                or [0.0]  # there may be no strangers in a quick try with a few sentences
+            ),
+            "same_speaker": _average(np.sum(halves[:, 0] * halves[:, 1], axis=1)),
+        },
+        "strangers_accepted": 100 * float(np.mean(among[strangers] > ACCEPTED)) if strangers.any() else 0.0,
+        "accepted": {},
+        "identified": {},
+    }
+    for voice in ("synthetic", "own"):
+        table = np.array([clip[voice]["voice"] for clip in clips]) @ people.T
+        own = np.diag(table)
+        result["similarity"][voice] = _average(own)
+        result["accepted"][voice] = _average(100.0 * (own > ACCEPTED))
+        # Is the most similar of all recordings one of the same person?
+        right = same[np.arange(len(clips)), table.argmax(axis=1)]
+        result["identified"][voice] = _average(100.0 * right)
+    return result
+
+
 def _marked(evidence: float) -> bool:
     return watermark.Finding(evidence, watermark.chance(evidence)).marked
 
@@ -182,7 +211,7 @@ def _variants(clips: list[dict], target: Language) -> dict[str, dict[str, Value]
         have = [clip for clip in clips if name in clip]
         wrong = errors([clip["said"] for clip in have], [clip[name]["greedy"] for clip in have], target)
         table[name] = {
-            "similarity": _average([clip[name]["similarity"] for clip in have]),
+            "similarity": _average([np.dot(clip[name]["voice"], clip["recording"]) for clip in have]),
             "letter_errors": _values(metrics.error_rate, {name: wrong})[name],
             "sentences": len(have),
         }
