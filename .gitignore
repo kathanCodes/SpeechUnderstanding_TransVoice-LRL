@@ -1,0 +1,19 @@
+# Downloaded recordings and intermediate results of the experiments
+/data/
+/runs/
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# Node, Playwright and Vercel
+node_modules/
+test-results/
+playwright-report/
+.vercel
+
+.DS_Store

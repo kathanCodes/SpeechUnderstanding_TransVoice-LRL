@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "transvoice"
+dynamic = ["version"]
+description = "Speech translation for low-resource languages that keeps the speaker's voice"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Kathan Zula" }]
+dependencies = [
+    "ctranslate2>=4.5",
+    "huggingface-hub>=1.0",
+    "indic-numtowords>=1.1",
+    "numpy>=2.0",
+    "pyarrow>=17",
+    "safetensors>=0.5",
+    "scipy>=1.13",
+    "sentencepiece>=0.2",
+    "soundfile>=0.13",
+    "torch>=2.6",
+    "transformers>=5.0",
+]
+
+[project.optional-dependencies]
+app = ["gradio>=5"]
+report = ["matplotlib>=3.9"]
+dev = ["jiwer>=4", "matplotlib>=3.9", "pytest>=8", "ruff>=0.9", "sacrebleu>=2.5"]
+
+[project.scripts]
+transvoice = "transvoice.cli:main"
+
+[tool.hatch.version]
+path = "src/transvoice/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/transvoice"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "NPY", "RUF"]
+ignore = [
+    "RUF001", # letters of other scripts, the multiplication sign and the dash are meant
+    "RUF002",
+    "RUF003",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
