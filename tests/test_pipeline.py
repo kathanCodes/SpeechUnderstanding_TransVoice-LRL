@@ -56,7 +56,7 @@ def test_every_part_of_a_long_recording_is_translated(interpreter):
     result = interpreter(recording(2))
     assert result.transcript == "good day good day"
     assert result.translation == "good day asm-hin good day asm-hin"
-    assert len(result.speech) == pytest.approx(10.25 * audio.RATE, abs=2)
+    assert len(result.speech()) == pytest.approx(10.25 * audio.RATE, abs=2)
     assert set(result.seconds) == {"listening", "translating", "speaking", "changing the voice"}
 
 
@@ -64,10 +64,17 @@ def test_parts_without_words_are_left_out(interpreter):
     assert len(interpreter(recording(3)).parts) == 2
 
 
-def test_the_result_always_carries_the_mark(interpreter):
-    assert watermark.find(interpreter(recording(1)).speech).marked
-    interpreter.listener = Listener()
-    assert watermark.find(interpreter(recording(1), own_voice=False).speech).marked
+def test_both_voices_carry_the_mark(interpreter):
+    result = interpreter(recording(1))
+    assert watermark.find(result.speech()).marked
+    assert watermark.find(result.speech(own_voice=False)).marked
+    assert not np.allclose(result.speech(), result.speech(own_voice=False))
+
+
+def test_the_voice_is_only_changed_on_request(interpreter):
+    result = interpreter(recording(1), own_voice=False)
+    assert result.parts[0].own is None
+    assert "changing the voice" not in result.seconds
 
 
 def test_the_vote_prefers_what_most_guesses_share():
@@ -89,7 +96,7 @@ def test_the_settings_cover_the_evaluated_languages():
 
 
 def test_check_tells_synthetic_speech_from_a_recording(tmp_path, capsys, interpreter):
-    audio.save(tmp_path / "made.wav", interpreter(recording(1)).speech)
+    audio.save(tmp_path / "made.wav", interpreter(recording(1)).speech())
     audio.save(tmp_path / "real.wav", Synthesiser().speak(""))
     cli.main(["check", str(tmp_path / "made.wav"), str(tmp_path / "real.wav")])
     made, real = capsys.readouterr().out.splitlines()

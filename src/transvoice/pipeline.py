@@ -49,8 +49,8 @@ def load_converter() -> VoiceConverter:
 class Listener:
     """Recogniser and language model of one language."""
 
-    def __init__(self, language: Language, folder: Path = FOLDER):
-        self.recogniser = Recogniser(language)
+    def __init__(self, language: Language, folder: Path = FOLDER, adapter: Path | None = None):
+        self.recogniser = Recogniser(language, adapter)
         self.alphabet = self.recogniser.alphabet
         self.lm = language_model(language, self.alphabet, folder)
         tuned = settings()["listening"]
@@ -95,7 +95,8 @@ class Part:
 
     transcript: str
     translation: str
-    speech: np.ndarray
+    standard: np.ndarray  # the translation in the voice of the synthesiser
+    own: np.ndarray | None  # and in the voice of the speaker
 
 
 @dataclass
@@ -111,10 +112,9 @@ class Result:
     def translation(self) -> str:
         return " ".join(part.translation for part in self.parts)
 
-    @property
-    def speech(self) -> np.ndarray:
+    def speech(self, own_voice: bool = True) -> np.ndarray:
         pause = np.zeros(audio.RATE // 4, np.float32)
-        pieces = [piece for part in self.parts for piece in (part.speech, pause)]
+        pieces = [x for part in self.parts for x in (part.own if own_voice else part.standard, pause)]
         return np.concatenate(pieces[:-1]) if pieces else pause
 
     @contextmanager
@@ -125,15 +125,17 @@ class Result:
 
 
 class TransVoice:
-    def __init__(self, source: Language, target: Language, folder: Path = FOLDER):
+    def __init__(
+        self, source: Language, target: Language, folder: Path = FOLDER, adapter: Path | None = None
+    ):
         self.source, self.target = source, target
-        self.listener = Listener(source, folder)
+        self.listener = Listener(source, folder, adapter)
         self.translator = Translator(folder / "nllb-int8")
         self.synthesiser = Synthesiser(target)
         self.converter = load_converter()
 
     def __call__(self, wave: np.ndarray, own_voice: bool = True) -> Result:
-        """Translate a recording of any length. The result always carries the watermark."""
+        """Translate a recording of any length. All speech that is made here carries the watermark."""
         result = Result()
         voice = self.converter.describe(audio.trim(wave))
         for part in audio.parts(wave):
@@ -145,10 +147,10 @@ class TransVoice:
                 found = guesses(self.translator, heard, self.source, self.target, TRANSLATIONS)
                 translation = vote(found, **settings()["voting"])
             with result.timed("speaking"):
-                speech = self.synthesiser.speak(translation)
+                standard = audio.match_loudness(self.synthesiser.speak(translation), part)
+            own = None
             if own_voice:
                 with result.timed("changing the voice"):
-                    speech = self.converter.convert(speech, voice)
-            speech = watermark.mark(audio.match_loudness(speech, part))
-            result.parts.append(Part(heard[0].text, translation, speech))
+                    own = watermark.mark(self.converter.convert(standard, voice))
+            result.parts.append(Part(heard[0].text, translation, watermark.mark(standard), own))
         return result

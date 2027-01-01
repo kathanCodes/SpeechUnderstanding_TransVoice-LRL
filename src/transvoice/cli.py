@@ -1,4 +1,4 @@
-"""The command line: `transvoice translate`, `check` and `evaluate`."""
+"""The command line: `transvoice translate`, `app`, `check`, `evaluate` and `train`."""
 
 from __future__ import annotations
 
@@ -21,13 +21,22 @@ def translate(options: argparse.Namespace) -> None:
     source, target = get(options.source), get(options.target)
     wave = audio.load(options.recording)
     print("Loading the models. The first time they have to be downloaded (about 7 GB).", file=sys.stderr)
-    result = TransVoice(source, target)(wave, own_voice=options.voice == "own")
+    own_voice = options.voice == "own"
+    result = TransVoice(source, target, adapter=options.adapter)(wave, own_voice)
     if not result.parts:
         sys.exit("No speech was found in this recording.")
-    audio.save(options.output, result.speech)
+    audio.save(options.output, result.speech(own_voice))
     print(f"{source.name}: {result.transcript}\n{target.name}: {result.translation}")
     steps = ", ".join(f"{step} {seconds:.0f} s" for step, seconds in result.seconds.items())
     print(f"Saved {options.output} ({steps})", file=sys.stderr)
+
+
+def app(options: argparse.Namespace) -> None:
+    try:
+        from transvoice.app import build
+    except ModuleNotFoundError:
+        sys.exit('The app needs one more package: pip install ".[app]"')
+    build().launch(server_port=options.port, inbrowser=True)
 
 
 def check(options: argparse.Namespace) -> None:
@@ -49,7 +58,7 @@ def evaluate(options: argparse.Namespace) -> None:
     if options.step == "listening":
         from transvoice.experiments import listening
 
-        result = listening.run(get(codes[0]), limit, options.jobs)
+        result = listening.run(get(codes[0]), limit, options.jobs, options.adapter)
     elif options.step == "translating":
         from transvoice.experiments import SPLITS, clips, translating
 
@@ -71,6 +80,24 @@ def evaluate(options: argparse.Namespace) -> None:
     print(f"Saved {path}")
 
 
+def train(options: argparse.Namespace) -> None:
+    from transvoice import data, training
+    from transvoice.recogniser import Recogniser
+
+    language = get(options.language)
+    if language.fleurs is None:
+        sys.exit(f"There are no recordings to learn {language.name} from.")
+    examples = {}
+    for split in ("train", "dev"):
+        clips = data.clips(language, split)[: options.limit]
+        waves = data.recordings(language, split, [clip.file for clip in clips])
+        examples[split] = [(waves[clip.file], clip.written) for clip in clips]
+    plan = training.Plan(epochs=options.epochs, batch=options.batch)
+    folder = options.output or RUNS / f"adapter-{language.code}"
+    path = training.train(Recogniser(language), examples["train"], examples["dev"], plan, folder)
+    print(f"Saved {path} and {folder / 'log.jsonl'}")
+
+
 def main(arguments: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="transvoice", description=sys.modules["transvoice"].__doc__)
     parser.add_argument("--version", action="version", version=__version__)
@@ -83,7 +110,12 @@ def main(arguments: list[str] | None = None) -> None:
     command.add_argument("--to", dest="target", required=True, metavar="LANGUAGE", help=names)
     command.add_argument("--output", type=Path, default=Path("translation.wav"))
     command.add_argument("--voice", choices=("own", "standard"), default="own", help="default: own")
+    command.add_argument("--adapter", type=Path, help="a recogniser adapter made by `transvoice train`")
     command.set_defaults(run=translate)
+
+    command = commands.add_parser("app", help="speak into the microphone and hear the translation")
+    command.add_argument("--port", type=int, default=7860)
+    command.set_defaults(run=app)
 
     command = commands.add_parser("check", help="find out whether a recording carries the watermark")
     command.add_argument("recordings", type=Path, nargs="+")
@@ -96,7 +128,16 @@ def main(arguments: list[str] | None = None) -> None:
     command.add_argument("--folder", type=Path, default=RUNS, help="for the results, default: runs")
     command.add_argument("--limit", type=int, help="use only the first sentences")
     command.add_argument("--jobs", type=int, default=4, help="processes for the beam search, default: 4")
+    command.add_argument("--adapter", type=Path, help="for `listening`: made by `transvoice train`")
     command.set_defaults(run=evaluate)
+
+    command = commands.add_parser("train", help="teach the recogniser more (needs a graphics card)")
+    command.add_argument("language")
+    command.add_argument("--epochs", type=int, default=4)
+    command.add_argument("--batch", type=int, default=4, help="recordings at once, default: 4")
+    command.add_argument("--limit", type=int, help="use only the first recordings")
+    command.add_argument("--output", type=Path, help="folder, default: runs/adapter-<language>")
+    command.set_defaults(run=train)
 
     options = parser.parse_args(arguments)
     try:
