@@ -1,4 +1,4 @@
-"""The command line: `transvoice translate`, `app`, `check`, `evaluate` and `train`."""
+"""The command line. `transvoice --help` lists the commands."""
 
 from __future__ import annotations
 
@@ -13,6 +13,11 @@ from transvoice.languages import DIRECTIONS, LANGUAGES, get
 # The modules with the big networks are imported where they are needed, so that `--help` is quick.
 
 RUNS = Path("runs")
+METRICS = Path("reports/metrics.json")
+FIGURES = Path("reports/figures")
+DOCUMENTS = (Path("README.md"), Path("MODEL_CARD.md"), Path("docs/REPORT.md"))
+# Sentences for the demo page: for each direction two typical ones and one that went wrong
+EXAMPLES = {("hin", "asm"): [1660, 1700, 1750]}
 
 
 def translate(options: argparse.Namespace) -> None:
@@ -80,6 +85,43 @@ def evaluate(options: argparse.Namespace) -> None:
     print(f"Saved {path}")
 
 
+def report(options: argparse.Namespace) -> None:
+    from transvoice import report
+
+    if options.runs:
+        from transvoice.experiments.summary import summarise
+
+        metrics = _short(summarise(options.runs))
+        METRICS.parent.mkdir(parents=True, exist_ok=True)
+        METRICS.write_text(json.dumps(metrics, indent=1) + "\n", encoding="utf-8")
+    metrics = json.loads(METRICS.read_text(encoding="utf-8"))
+    current = [report.update(path, metrics, options.check) for path in DOCUMENTS]
+    if options.check:
+        if not all(current):
+            sys.exit("The tables do not match reports/metrics.json. Run `transvoice report`.")
+        print("The tables match reports/metrics.json.")
+        return
+    from transvoice import figures  # drawing needs matplotlib, nothing else does
+
+    for path in figures.draw(metrics, FIGURES):
+        print(path)
+
+
+def _short(value):
+    """Six digits are plenty."""
+    if isinstance(value, dict):
+        return {key: _short(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_short(item) for item in value]
+    return float(f"{value:.6g}") if isinstance(value, float) else value
+
+
+def examples(options: argparse.Namespace) -> None:
+    from transvoice.experiments.examples import make
+
+    make(EXAMPLES, options.output)
+
+
 def train(options: argparse.Namespace) -> None:
     from transvoice import data, training
     from transvoice.recogniser import Recogniser
@@ -130,6 +172,15 @@ def main(arguments: list[str] | None = None) -> None:
     command.add_argument("--jobs", type=int, default=4, help="processes for the beam search, default: 4")
     command.add_argument("--adapter", type=Path, help="for `listening`: made by `transvoice train`")
     command.set_defaults(run=evaluate)
+
+    command = commands.add_parser("report", help="draw the figures and fill the tables of the documents")
+    command.add_argument("--runs", type=Path, help="first summarise the results in this folder")
+    command.add_argument("--check", action="store_true", help="only tell whether the tables are right")
+    command.set_defaults(run=report)
+
+    command = commands.add_parser("examples", help="make the sounds and texts of the demo page")
+    command.add_argument("--output", type=Path, default=Path("web"))
+    command.set_defaults(run=examples)
 
     command = commands.add_parser("train", help="teach the recogniser more (needs a graphics card)")
     command.add_argument("language")
