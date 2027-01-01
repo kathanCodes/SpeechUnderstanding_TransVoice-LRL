@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Sequence
 from itertools import product
+from pathlib import Path
 
 import numpy as np
 
@@ -24,8 +25,8 @@ TEXT_SIZES = (100_000, 1_000_000, 10_000_000)  # letters
 ORDERS = (2, 3, 4, 5, 6, 7)
 
 
-def run(language: Language, limit: int | None = None, jobs: int = 4) -> dict:
-    recogniser = Recogniser(language)
+def run(language: Language, limit: int | None = None, jobs: int = 4, adapter: Path | None = None) -> dict:
+    recogniser = Recogniser(language, adapter)
     alphabet = recogniser.alphabet
     chosen = {split: clips(language, split, limit) for split in SPLITS}
     heard, took, lasted = {}, 0.0, 0.0
