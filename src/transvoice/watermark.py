@@ -32,7 +32,7 @@ def default_key() -> str:
     return os.environ.get("TRANSVOICE_WATERMARK_KEY", "transvoice")
 
 
-def _pattern(key: str) -> np.ndarray:
+def pattern(key: str) -> np.ndarray:
     """Louder (+1) or softer (-1) for every cell."""
     digest = hashlib.shake_256(key.encode()).digest(CELLS * BANDS // 8)
     return 2.0 * np.unpackbits(np.frombuffer(digest, np.uint8)).reshape(CELLS, BANDS) - 1
@@ -45,7 +45,7 @@ def _spectrum(wave: np.ndarray) -> np.ndarray:
 def mark(wave: np.ndarray, key: str | None = None, strength: float = STRENGTH) -> np.ndarray:
     spectrum = _spectrum(wave)
     cells = np.arange(spectrum.shape[1]) // HOPS_PER_CELL % CELLS
-    signs = np.repeat(_pattern(key or default_key())[cells].T, BINS_PER_BAND, axis=0)
+    signs = np.repeat(pattern(key or default_key())[cells].T, BINS_PER_BAND, axis=0)
     spectrum[ROWS] *= 10 ** (signs * strength / 20)
     _, marked = istft(spectrum, RATE, nperseg=WINDOW, noverlap=WINDOW - HOP)
     marked = np.pad(marked, (0, max(len(wave) - len(marked), 0)))[: len(wave)]
@@ -79,7 +79,7 @@ def find(wave: np.ndarray, key: str | None = None) -> Finding:
     rest -= uniform_filter1d(rest, 5, axis=1)
     rest = np.clip(rest / (np.median(np.abs(rest)) + 1e-9), -3, 3) * (levels > levels.max() - 50)
 
-    pattern = np.fft.rfft(_pattern(key or default_key()), axis=0)
+    signs = np.fft.rfft(pattern(key or default_key()), axis=0)
     best = 0.0
     for start in range(HOPS_PER_CELL):
         hops = (len(rest) - start) // HOPS_PER_CELL * HOPS_PER_CELL
@@ -88,6 +88,6 @@ def find(wave: np.ndarray, key: str | None = None) -> Finding:
         np.add.at(folded, np.arange(len(cells)) % CELLS, cells)
         # The sum of cell · sign for all shifts of the pattern at once. If the signs have nothing to do
         # with the sound, its variance is the sum of the squared cells.
-        agreement = np.fft.irfft((np.fft.rfft(folded, axis=0).conj() * pattern).sum(axis=1), CELLS)
+        agreement = np.fft.irfft((np.fft.rfft(folded, axis=0).conj() * signs).sum(axis=1), CELLS)
         best = max(best, float(agreement.max() / np.sqrt((folded**2).sum() + 1e-12)))
     return Finding(best, chance(best))

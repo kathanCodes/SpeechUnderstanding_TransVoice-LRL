@@ -7,7 +7,6 @@ recording there is a correct translation into all the others.
 from __future__ import annotations
 
 import tarfile
-from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from io import BytesIO
@@ -36,13 +35,22 @@ def _fleurs(path: str) -> Path:
     return Path(hf_hub_download(name, f"data/{path}", repo_type="dataset", revision=revision))
 
 
-def clips(language: Language, split: str) -> list[Clip]:
-    """All recordings of the part "dev" or "test"."""
+def _list(folder: str, split: str) -> list[Clip]:
     found = []
-    for line in _fleurs(f"{language.fleurs}/{split}.tsv").read_text(encoding="utf-8").splitlines():
+    for line in _fleurs(f"{folder}/{split}.tsv").read_text(encoding="utf-8").splitlines():
         sentence, file, written, _, _, samples, gender = line.split("\t")
         found.append(Clip(int(sentence), file, written, gender, int(samples) / audio.RATE))
     return sorted(found, key=lambda clip: (clip.sentence, clip.file))
+
+
+def clips(language: Language, split: str) -> list[Clip]:
+    """All recordings of the part "train", "dev" or "test"."""
+    return _list(language.fleurs, split)
+
+
+def english(split: str) -> dict[int, str]:
+    """What the sentences mean. Only the demo shows this, nothing is translated into English."""
+    return {clip.sentence: clip.written for clip in _list("en_us", split)}
 
 
 def parallel(languages: Iterable[Language], split: str) -> dict[str, list[Clip]]:
@@ -97,10 +105,3 @@ def encyclopedia(language: Language, letters: int = 40_000_000) -> list[str]:
                 if total >= letters:
                     return found
     return found
-
-
-def by_sentence(items: Iterable[Clip]) -> dict[int, list[Clip]]:
-    table = defaultdict(list)
-    for clip in items:
-        table[clip.sentence].append(clip)
-    return dict(table)
