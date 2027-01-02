@@ -73,7 +73,7 @@ function showVoice(keep) {
   find(".player", translation).classList.toggle("standard", kind === "standard");
   players.translation.load(sound(kind), current.bars[kind], current.seconds[kind], keep);
   find("[data-similarity]").textContent =
-    `Similarity to the speaker: ${current.similarity[kind].toFixed(2)} (1 is identical, strangers have about 0.1)`;
+    `Similarity to the speaker: ${current.similarity[kind].toFixed(2)} (1 is identical, strangers have about 0.2)`;
 }
 
 for (const input of document.querySelectorAll("#voice input")) {

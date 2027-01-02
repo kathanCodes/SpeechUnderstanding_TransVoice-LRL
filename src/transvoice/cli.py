@@ -16,8 +16,14 @@ RUNS = Path("runs")
 METRICS = Path("reports/metrics.json")
 FIGURES = Path("reports/figures")
 DOCUMENTS = (Path("README.md"), Path("MODEL_CARD.md"), Path("docs/REPORT.md"))
-# Sentences for the demo page: for each direction two typical ones and one that went wrong
-EXAMPLES = {("hin", "asm"): [1660, 1700, 1750]}
+# Sentences for the demo page, chosen by the score of their translation: for each direction two near the
+# middle, and one among the worst 5 %
+EXAMPLES = {
+    ("asm", "hin"): [1744, 1736, 1974],
+    ("ory", "hin"): [2004, 1792, 1895],
+    ("hin", "asm"): [1815, 1708, 1762],
+    ("hin", "ory"): [1808, 1949, 1939],
+}
 
 
 def translate(options: argparse.Namespace) -> None:

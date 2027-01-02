@@ -104,7 +104,24 @@
         </div>
       </section>
 
-      <!-- results -->
+      <section aria-labelledby="results">
+        <h2 id="results">How good is it?</h2>
+        <p>Measured on 250 sentences for each direction that no setting was tuned on:</p>
+        <ul class="facts">
+          <li><strong>⅓ fewer</strong> wrong words, thanks to a language model that learns in seconds</li>
+          <li><strong>+2 to +8</strong> points of chrF++ compared with SeamlessM4T medium, a single large network</li>
+          <li><strong>0.1 → 0.38</strong> similarity to the speaker, where the same person reaches about 0.75</li>
+          <li><strong>99.8 %</strong> of the marks found after compression as in messengers, no false alarm</li>
+        </ul>
+        <p>
+          It is a research project with clear limits. Translations are often imperfect, as the third example of
+          each direction shows, and the speaker’s voice makes Assamese speech harder to understand. The
+          <a href="https://github.com/kathanCodes/SpeechUnderstanding_TransVoice-LRL/blob/main/docs/REPORT.md"
+            >report</a
+          >
+          has all numbers.
+        </p>
+      </section>
 
       <section aria-labelledby="how">
         <h2 id="how">How it works</h2>
@@ -121,7 +138,7 @@
             <h3>Translate and vote</h3>
             <p>
               NLLB-200 translates each transcript in four ways. The winner is the version that agrees most with
-              the other 31, so an error that only one transcript contains is voted out.
+              the other 31. Measured honestly, this vote helps only a little.
             </p>
           </li>
           <li>

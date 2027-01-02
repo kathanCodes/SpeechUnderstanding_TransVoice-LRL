@@ -88,7 +88,7 @@ def listening(metrics: dict) -> plt.Figure:
     axes.grid(axis="y", visible=False)
     _title(
         axes,
-        "Seconds of training on Wikipedia remove a large part of the errors",
+        "Seconds of training on Wikipedia remove a third of the errors",
         "Wrong words in %, 250 recordings per language",
     )
     return figure
@@ -101,7 +101,8 @@ def text_needed(metrics: dict) -> plt.Figure:
         letters = [point["letters"] / 1e6 for point in language["text"]]
         errors = [point["letter_errors"] for point in language["text"]]
         axes.plot(letters, errors, "o-", color=COLORS[code], ms=8, mec="white", mew=2)
-        _label(axes, get(code).name, (letters[-1], errors[-1]), (12, 0))
+        nudge = {"asm": 5, "ory": -6}.get(code, 0)  # these two lines end close together
+        _label(axes, get(code).name, (letters[-1], errors[-1]), (12, nudge))
     axes.set_xscale("log")
     axes.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
     axes.xaxis.set_minor_locator(NullLocator())
@@ -109,7 +110,7 @@ def text_needed(metrics: dict) -> plt.Figure:
     axes.set_ylim(bottom=0)
     _title(
         axes,
-        "Even a little text helps",
+        "A million letters are enough for most of the effect",
         "Wrong letters in %, 123 development recordings per language",
     )
     return figure
@@ -181,7 +182,7 @@ def voices(metrics: dict) -> plt.Figure:
     axes.grid(axis="y", visible=False)
     _title(
         axes,
-        "The translation moves about half the way to the speaker",
+        "The translation covers a third to half of the way to the speaker",
         "Similarity measured by a network that was not used for the conversion",
     )
     return figure

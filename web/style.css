@@ -425,6 +425,22 @@ mark {
   transform: translateX(-50%);
 }
 
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 22px 32px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts strong {
+  display: block;
+  color: var(--red);
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
 .steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
