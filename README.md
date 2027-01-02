@@ -154,7 +154,7 @@ Vercel publishes the folder `web` on every push to `main` (free plan). See [SETU
 ## Documentation
 
 - [SETUP.md](SETUP.md): how to install, run, test and deploy
-- [docs/REPORT.md](docs/REPORT.md): methods, experiments, limits and references
+- [docs/REPORT.md](docs/REPORT.md) ([PDF](docs/REPORT.pdf)): methods, experiments, limits and references
 - [MODEL_CARD.md](MODEL_CARD.md): what the system is for, and what it is not for
 
 ## Licence and use
