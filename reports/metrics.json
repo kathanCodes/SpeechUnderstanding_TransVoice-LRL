@@ -1,0 +1,2197 @@
+{
+ "listening": {
+  "asm": {
+   "recordings": 250,
+   "minutes": 52.571,
+   "letter_errors": {
+    "greedy": [
+     8.96578,
+     8.33016,
+     9.62908
+    ],
+    "search": [
+     8.92055,
+     8.28033,
+     9.57571
+    ],
+    "language_model": [
+     6.06442,
+     5.47058,
+     6.71281
+    ]
+   },
+   "word_errors": {
+    "greedy": [
+     33.8144,
+     31.9464,
+     35.7054
+    ],
+    "search": [
+     33.6907,
+     31.8411,
+     35.6566
+    ],
+    "language_model": [
+     21.4227,
+     19.7074,
+     23.1301
+    ]
+   },
+   "fewer_word_errors": [
+    -36.6463,
+    -40.2411,
+    -33.3132
+   ],
+   "letter_errors_best_of_list": 4.97884,
+   "tuned": {
+    "lm_weight": 0.7,
+    "bonus": 1.5
+   },
+   "tried": [
+    {
+     "lm_weight": 0.3,
+     "bonus": 0.0,
+     "letter_errors": 7.20431
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 0.5,
+     "letter_errors": 6.94551
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 1.0,
+     "letter_errors": 6.9595
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 1.5,
+     "letter_errors": 6.92453
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 2.0,
+     "letter_errors": 7.30923
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 2.5,
+     "letter_errors": 7.64496
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 3.0,
+     "letter_errors": 8.40736
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 0.0,
+     "letter_errors": 6.81262
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 0.5,
+     "letter_errors": 6.61677
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 1.0,
+     "letter_errors": 6.43492
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 1.5,
+     "letter_errors": 6.59579
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 2.0,
+     "letter_errors": 6.57481
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 2.5,
+     "letter_errors": 6.82661
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 3.0,
+     "letter_errors": 7.40715
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 0.0,
+     "letter_errors": 6.72169
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 0.5,
+     "letter_errors": 6.60278
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 1.0,
+     "letter_errors": 6.31601
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 1.5,
+     "letter_errors": 6.27404
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 2.0,
+     "letter_errors": 6.46289
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 2.5,
+     "letter_errors": 6.72169
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 3.0,
+     "letter_errors": 7.14136
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 0.0,
+     "letter_errors": 7.38616
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 0.5,
+     "letter_errors": 6.73568
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 1.0,
+     "letter_errors": 6.56082
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 1.5,
+     "letter_errors": 6.54683
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 2.0,
+     "letter_errors": 6.57481
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 2.5,
+     "letter_errors": 6.77765
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 3.0,
+     "letter_errors": 6.91054
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 0.0,
+     "letter_errors": 8.40036
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 0.5,
+     "letter_errors": 7.86878
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 1.0,
+     "letter_errors": 7.29524
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 1.5,
+     "letter_errors": 7.07141
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 2.0,
+     "letter_errors": 7.01546
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 2.5,
+     "letter_errors": 7.00846
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 3.0,
+     "letter_errors": 7.15535
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 0.0,
+     "letter_errors": 10.2959
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 0.5,
+     "letter_errors": 9.29566
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 1.0,
+     "letter_errors": 8.38637
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 1.5,
+     "letter_errors": 8.16955
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 2.0,
+     "letter_errors": 7.87578
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 2.5,
+     "letter_errors": 7.65895
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 3.0,
+     "letter_errors": 7.8478
+    }
+   ],
+   "text": [
+    {
+     "letters": 100000,
+     "bits": 2.75979,
+     "letter_errors": 8.40736
+    },
+    {
+     "letters": 1000000,
+     "bits": 2.3637,
+     "letter_errors": 7.32321
+    },
+    {
+     "letters": 10000000,
+     "bits": 2.16748,
+     "letter_errors": 6.41393
+    },
+    {
+     "letters": 32215754,
+     "bits": 2.11581,
+     "letter_errors": 6.27404
+    }
+   ],
+   "orders": [
+    {
+     "order": 2,
+     "bits": 3.88938
+    },
+    {
+     "order": 3,
+     "bits": 3.11494
+    },
+    {
+     "order": 4,
+     "bits": 2.58088
+    },
+    {
+     "order": 5,
+     "bits": 2.28251
+    },
+    {
+     "order": 6,
+     "bits": 2.15662
+    },
+    {
+     "order": 7,
+     "bits": 2.11581
+    }
+   ],
+   "sentences_in_encyclopedia": 0,
+   "seconds_per_second": 0.533534
+  },
+  "hin": {
+   "recordings": 250,
+   "minutes": 49.796,
+   "letter_errors": {
+    "greedy": [
+     6.86308,
+     6.17834,
+     7.46185
+    ],
+    "search": [
+     6.88514,
+     6.20707,
+     7.49009
+    ],
+    "language_model": [
+     5.15519,
+     4.50679,
+     5.79083
+    ]
+   },
+   "word_errors": {
+    "greedy": [
+     21.2823,
+     19.796,
+     22.65
+    ],
+    "search": [
+     21.3453,
+     19.7784,
+     22.7703
+    ],
+    "language_model": [
+     14.351,
+     13.0275,
+     15.5255
+    ]
+   },
+   "fewer_word_errors": [
+    -32.5685,
+    -36.4225,
+    -28.8353
+   ],
+   "letter_errors_best_of_list": 4.0271,
+   "tuned": {
+    "lm_weight": 0.7,
+    "bonus": 2.0
+   },
+   "tried": [
+    {
+     "lm_weight": 0.3,
+     "bonus": 0.0,
+     "letter_errors": 4.76351
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 0.5,
+     "letter_errors": 4.71622
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 1.0,
+     "letter_errors": 4.7973
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 1.5,
+     "letter_errors": 4.63514
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 2.0,
+     "letter_errors": 4.65541
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 2.5,
+     "letter_errors": 4.91892
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 3.0,
+     "letter_errors": 5.09459
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 0.0,
+     "letter_errors": 4.66892
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 0.5,
+     "letter_errors": 4.51351
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 1.0,
+     "letter_errors": 4.31081
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 1.5,
+     "letter_errors": 4.35135
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 2.0,
+     "letter_errors": 4.24324
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 2.5,
+     "letter_errors": 4.35811
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 3.0,
+     "letter_errors": 4.62838
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 0.0,
+     "letter_errors": 4.85135
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 0.5,
+     "letter_errors": 4.39865
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 1.0,
+     "letter_errors": 4.25
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 1.5,
+     "letter_errors": 4.11486
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 2.0,
+     "letter_errors": 4.06757
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 2.5,
+     "letter_errors": 4.17568
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 3.0,
+     "letter_errors": 4.26351
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 0.0,
+     "letter_errors": 5.10135
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 0.5,
+     "letter_errors": 4.78378
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 1.0,
+     "letter_errors": 4.52703
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 1.5,
+     "letter_errors": 4.25676
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 2.0,
+     "letter_errors": 4.08784
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 2.5,
+     "letter_errors": 4.09459
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 3.0,
+     "letter_errors": 4.16216
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 0.0,
+     "letter_errors": 5.85135
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 0.5,
+     "letter_errors": 5.4527
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 1.0,
+     "letter_errors": 5.11486
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 1.5,
+     "letter_errors": 4.83784
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 2.0,
+     "letter_errors": 4.69595
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 2.5,
+     "letter_errors": 4.35135
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 3.0,
+     "letter_errors": 4.40541
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 0.0,
+     "letter_errors": 6.76351
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 0.5,
+     "letter_errors": 6.32432
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 1.0,
+     "letter_errors": 5.93919
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 1.5,
+     "letter_errors": 5.54054
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 2.0,
+     "letter_errors": 5.27703
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 2.5,
+     "letter_errors": 5.0
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 3.0,
+     "letter_errors": 4.96622
+    }
+   ],
+   "text": [
+    {
+     "letters": 100000,
+     "bits": 2.66352,
+     "letter_errors": 5.9527
+    },
+    {
+     "letters": 1000000,
+     "bits": 2.19478,
+     "letter_errors": 4.7027
+    },
+    {
+     "letters": 10000000,
+     "bits": 1.97696,
+     "letter_errors": 4.31081
+    },
+    {
+     "letters": 40001095,
+     "bits": 1.91109,
+     "letter_errors": 4.06757
+    }
+   ],
+   "orders": [
+    {
+     "order": 2,
+     "bits": 3.7129
+    },
+    {
+     "order": 3,
+     "bits": 3.00662
+    },
+    {
+     "order": 4,
+     "bits": 2.45533
+    },
+    {
+     "order": 5,
+     "bits": 2.1123
+    },
+    {
+     "order": 6,
+     "bits": 1.97829
+    },
+    {
+     "order": 7,
+     "bits": 1.91109
+    }
+   ],
+   "sentences_in_encyclopedia": 0,
+   "seconds_per_second": 0.409685
+  },
+  "ory": {
+   "recordings": 250,
+   "minutes": 48.673,
+   "letter_errors": {
+    "greedy": [
+     9.80524,
+     8.95039,
+     10.7366
+    ],
+    "search": [
+     9.77166,
+     8.89863,
+     10.7067
+    ],
+    "language_model": [
+     6.77392,
+     6.0394,
+     7.62696
+    ]
+   },
+   "word_errors": {
+    "greedy": [
+     38.0233,
+     35.7993,
+     40.1433
+    ],
+    "search": [
+     38.0029,
+     35.7331,
+     40.1358
+    ],
+    "language_model": [
+     25.3216,
+     23.4179,
+     27.2237
+    ]
+   },
+   "fewer_word_errors": [
+    -33.4049,
+    -37.0517,
+    -30.329
+   ],
+   "letter_errors_best_of_list": 5.76958,
+   "tuned": {
+    "lm_weight": 0.7,
+    "bonus": 2.0
+   },
+   "tried": [
+    {
+     "lm_weight": 0.3,
+     "bonus": 0.0,
+     "letter_errors": 7.06067
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 0.5,
+     "letter_errors": 6.92338
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 1.0,
+     "letter_errors": 6.51804
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 1.5,
+     "letter_errors": 6.86454
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 2.0,
+     "letter_errors": 7.33525
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 2.5,
+     "letter_errors": 7.94325
+    },
+    {
+     "lm_weight": 0.3,
+     "bonus": 3.0,
+     "letter_errors": 8.62971
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 0.0,
+     "letter_errors": 6.48536
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 0.5,
+     "letter_errors": 6.38075
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 1.0,
+     "letter_errors": 6.32191
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 1.5,
+     "letter_errors": 6.22385
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 2.0,
+     "letter_errors": 6.42652
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 2.5,
+     "letter_errors": 6.6488
+    },
+    {
+     "lm_weight": 0.5,
+     "bonus": 3.0,
+     "letter_errors": 7.09336
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 0.0,
+     "letter_errors": 6.38075
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 0.5,
+     "letter_errors": 6.13232
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 1.0,
+     "letter_errors": 6.11925
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 1.5,
+     "letter_errors": 6.17809
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 2.0,
+     "letter_errors": 6.02118
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 2.5,
+     "letter_errors": 6.3023
+    },
+    {
+     "lm_weight": 0.7,
+     "bonus": 3.0,
+     "letter_errors": 6.66841
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 0.0,
+     "letter_errors": 6.57035
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 0.5,
+     "letter_errors": 6.20424
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 1.0,
+     "letter_errors": 6.04733
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 1.5,
+     "letter_errors": 6.1454
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 2.0,
+     "letter_errors": 6.24346
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 2.5,
+     "letter_errors": 6.10617
+    },
+    {
+     "lm_weight": 0.9,
+     "bonus": 3.0,
+     "letter_errors": 6.28923
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 0.0,
+     "letter_errors": 7.49869
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 0.5,
+     "letter_errors": 6.86454
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 1.0,
+     "letter_errors": 6.53766
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 1.5,
+     "letter_errors": 6.18462
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 2.0,
+     "letter_errors": 6.12578
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 2.5,
+     "letter_errors": 6.30884
+    },
+    {
+     "lm_weight": 1.2,
+     "bonus": 3.0,
+     "letter_errors": 6.66841
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 0.0,
+     "letter_errors": 8.39435
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 0.5,
+     "letter_errors": 7.77981
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 1.0,
+     "letter_errors": 7.4137
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 1.5,
+     "letter_errors": 6.92338
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 2.0,
+     "letter_errors": 6.67495
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 2.5,
+     "letter_errors": 6.67495
+    },
+    {
+     "lm_weight": 1.5,
+     "bonus": 3.0,
+     "letter_errors": 6.60957
+    }
+   ],
+   "text": [
+    {
+     "letters": 100000,
+     "bits": 2.65607,
+     "letter_errors": 7.74059
+    },
+    {
+     "letters": 1000000,
+     "bits": 2.24984,
+     "letter_errors": 6.71417
+    },
+    {
+     "letters": 10000000,
+     "bits": 2.03892,
+     "letter_errors": 6.13886
+    },
+    {
+     "letters": 25804030,
+     "bits": 2.00136,
+     "letter_errors": 6.02118
+    }
+   ],
+   "orders": [
+    {
+     "order": 2,
+     "bits": 3.8416
+    },
+    {
+     "order": 3,
+     "bits": 3.02254
+    },
+    {
+     "order": 4,
+     "bits": 2.49968
+    },
+    {
+     "order": 5,
+     "bits": 2.17269
+    },
+    {
+     "order": 6,
+     "bits": 2.04337
+    },
+    {
+     "order": 7,
+     "bits": 2.00136
+    }
+   ],
+   "sentences_in_encyclopedia": 0,
+   "seconds_per_second": 0.68663
+  }
+ },
+ "voting": {
+  "transcripts": 10.0,
+  "translations": 0.02,
+  "tried": [
+   {
+    "transcripts": 0.5,
+    "translations": 0.02,
+    "chrf": 40.3364
+   },
+   {
+    "transcripts": 0.5,
+    "translations": 0.05,
+    "chrf": 40.2562
+   },
+   {
+    "transcripts": 0.5,
+    "translations": 0.1,
+    "chrf": 40.2329
+   },
+   {
+    "transcripts": 0.5,
+    "translations": 0.2,
+    "chrf": 40.2282
+   },
+   {
+    "transcripts": 0.5,
+    "translations": 0.5,
+    "chrf": 40.2084
+   },
+   {
+    "transcripts": 1.0,
+    "translations": 0.02,
+    "chrf": 40.5042
+   },
+   {
+    "transcripts": 1.0,
+    "translations": 0.05,
+    "chrf": 40.384
+   },
+   {
+    "transcripts": 1.0,
+    "translations": 0.1,
+    "chrf": 40.3396
+   },
+   {
+    "transcripts": 1.0,
+    "translations": 0.2,
+    "chrf": 40.3034
+   },
+   {
+    "transcripts": 1.0,
+    "translations": 0.5,
+    "chrf": 40.3226
+   },
+   {
+    "transcripts": 2.0,
+    "translations": 0.02,
+    "chrf": 40.5206
+   },
+   {
+    "transcripts": 2.0,
+    "translations": 0.05,
+    "chrf": 40.4312
+   },
+   {
+    "transcripts": 2.0,
+    "translations": 0.1,
+    "chrf": 40.3398
+   },
+   {
+    "transcripts": 2.0,
+    "translations": 0.2,
+    "chrf": 40.3267
+   },
+   {
+    "transcripts": 2.0,
+    "translations": 0.5,
+    "chrf": 40.3013
+   },
+   {
+    "transcripts": 5.0,
+    "translations": 0.02,
+    "chrf": 40.5963
+   },
+   {
+    "transcripts": 5.0,
+    "translations": 0.05,
+    "chrf": 40.5197
+   },
+   {
+    "transcripts": 5.0,
+    "translations": 0.1,
+    "chrf": 40.508
+   },
+   {
+    "transcripts": 5.0,
+    "translations": 0.2,
+    "chrf": 40.3582
+   },
+   {
+    "transcripts": 5.0,
+    "translations": 0.5,
+    "chrf": 40.3399
+   },
+   {
+    "transcripts": 10.0,
+    "translations": 0.02,
+    "chrf": 40.6123
+   },
+   {
+    "transcripts": 10.0,
+    "translations": 0.05,
+    "chrf": 40.559
+   },
+   {
+    "transcripts": 10.0,
+    "translations": 0.1,
+    "chrf": 40.5435
+   },
+   {
+    "transcripts": 10.0,
+    "translations": 0.2,
+    "chrf": 40.4362
+   },
+   {
+    "transcripts": 10.0,
+    "translations": 0.5,
+    "chrf": 40.3261
+   }
+  ],
+  "single": {
+   "transcripts": 0.5,
+   "translations": 0.1
+  }
+ },
+ "translating": {
+  "asm-hin": {
+   "chrf": {
+    "written": [
+     43.4815,
+     41.6748,
+     45.0487
+    ],
+    "greedy": [
+     38.0342,
+     36.4451,
+     39.5938
+    ],
+    "language_model": [
+     40.182,
+     38.4465,
+     41.7892
+    ],
+    "vote_one_transcript": [
+     40.8628,
+     39.1242,
+     42.5084
+    ],
+    "vote": [
+     40.7374,
+     39.0696,
+     42.3585
+    ],
+    "end_to_end": [
+     34.0904,
+     32.6466,
+     35.4839
+    ]
+   },
+   "gains": {
+    "language_model - greedy": [
+     2.14774,
+     1.38539,
+     2.85486
+    ],
+    "vote - language_model": [
+     0.555413,
+     0.0679532,
+     1.08038
+    ],
+    "vote - vote_one_transcript": [
+     -0.125403,
+     -0.652403,
+     0.388899
+    ],
+    "vote - greedy": [
+     2.70315,
+     1.88699,
+     3.51123
+    ],
+    "written - vote": [
+     2.7441,
+     1.82524,
+     3.6126
+    ],
+    "vote - end_to_end": [
+     6.64696,
+     5.51328,
+     7.7539
+    ]
+   }
+  },
+  "ory-hin": {
+   "chrf": {
+    "written": [
+     47.6103,
+     45.7532,
+     49.2979
+    ],
+    "greedy": [
+     41.2601,
+     39.6076,
+     42.8034
+    ],
+    "language_model": [
+     43.8187,
+     42.3007,
+     45.314
+    ],
+    "vote_one_transcript": [
+     44.4949,
+     42.9329,
+     45.9972
+    ],
+    "vote": [
+     44.1959,
+     42.6898,
+     45.6505
+    ],
+    "end_to_end": [
+     35.9055,
+     34.6373,
+     37.222
+    ]
+   },
+   "gains": {
+    "language_model - greedy": [
+     2.5586,
+     1.77378,
+     3.44327
+    ],
+    "vote - language_model": [
+     0.37723,
+     -0.082447,
+     0.839589
+    ],
+    "vote - vote_one_transcript": [
+     -0.298988,
+     -0.815005,
+     0.246401
+    ],
+    "vote - greedy": [
+     2.93583,
+     2.12457,
+     3.81558
+    ],
+    "written - vote": [
+     3.41441,
+     2.34707,
+     4.45944
+    ],
+    "vote - end_to_end": [
+     8.29038,
+     7.12415,
+     9.37567
+    ]
+   }
+  },
+  "hin-asm": {
+   "chrf": {
+    "written": [
+     36.789,
+     35.5394,
+     38.053
+    ],
+    "greedy": [
+     33.7229,
+     32.4955,
+     34.9255
+    ],
+    "language_model": [
+     34.7576,
+     33.4512,
+     35.9906
+    ],
+    "vote_one_transcript": [
+     34.9419,
+     33.4423,
+     36.3121
+    ],
+    "vote": [
+     34.3721,
+     32.9805,
+     35.7459
+    ],
+    "end_to_end": [
+     32.3778,
+     31.0354,
+     33.7819
+    ]
+   },
+   "gains": {
+    "language_model - greedy": [
+     1.03468,
+     0.343136,
+     1.723
+    ],
+    "vote - language_model": [
+     -0.385478,
+     -1.29589,
+     0.37487
+    ],
+    "vote - vote_one_transcript": [
+     -0.569824,
+     -1.46385,
+     0.122181
+    ],
+    "vote - greedy": [
+     0.649206,
+     -0.288532,
+     1.52184
+    ],
+    "written - vote": [
+     2.41696,
+     1.41169,
+     3.44244
+    ],
+    "vote - end_to_end": [
+     1.99431,
+     0.64873,
+     3.37715
+    ]
+   }
+  },
+  "hin-ory": {
+   "chrf": {
+    "written": [
+     43.0451,
+     41.662,
+     44.4354
+    ],
+    "greedy": [
+     38.5467,
+     37.2479,
+     39.8953
+    ],
+    "language_model": [
+     39.444,
+     38.2045,
+     40.717
+    ],
+    "vote_one_transcript": [
+     40.0429,
+     38.8298,
+     41.3605
+    ],
+    "vote": [
+     40.3719,
+     39.0255,
+     41.7925
+    ],
+    "end_to_end": [
+     35.2282,
+     34.0027,
+     36.4538
+    ]
+   },
+   "gains": {
+    "language_model - greedy": [
+     0.897317,
+     0.145977,
+     1.59547
+    ],
+    "vote - language_model": [
+     0.927853,
+     0.224921,
+     1.65712
+    ],
+    "vote - vote_one_transcript": [
+     0.328953,
+     -0.373871,
+     1.10563
+    ],
+    "vote - greedy": [
+     1.82517,
+     1.00613,
+     2.57698
+    ],
+    "written - vote": [
+     2.67325,
+     1.70867,
+     3.74756
+    ],
+    "vote - end_to_end": [
+     5.14365,
+     3.99426,
+     6.31674
+    ]
+   }
+  }
+ },
+ "speaking": {
+  "asm-hin": {
+   "sentences": 250,
+   "similarity": {
+    "other_speaker": [
+     0.154909,
+     0.139492,
+     0.170383
+    ],
+    "same_speaker": [
+     0.762893,
+     0.751527,
+     0.773376
+    ],
+    "synthetic": [
+     0.0699164,
+     0.0613704,
+     0.0785612
+    ],
+    "own": [
+     0.379736,
+     0.369713,
+     0.389197
+    ]
+   },
+   "strangers_accepted": 2.47369,
+   "accepted": {
+    "synthetic": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "own": [
+     94.0,
+     90.8,
+     96.8
+    ]
+   },
+   "identified": {
+    "synthetic": [
+     34.8,
+     28.8,
+     40.8
+    ],
+    "own": [
+     90.4,
+     86.8,
+     94.0
+    ]
+   },
+   "letter_errors": {
+    "synthetic": [
+     8.21404,
+     7.64045,
+     8.80123
+    ],
+    "own": [
+     9.65215,
+     9.00576,
+     10.3191
+    ]
+   },
+   "chrf": {
+    "synthetic": [
+     37.5919,
+     36.028,
+     39.0434
+    ],
+    "own": [
+     37.2114,
+     35.706,
+     38.6497
+    ]
+   },
+   "with_numbers": 17.6,
+   "unspeakable_letters": 0.125148,
+   "length": 0.804471,
+   "mark_found": {
+    "none": 100.0,
+    "opus": 100.0,
+    "mp3": 100.0,
+    "telephone": 100.0,
+    "cut": 100.0,
+    "noise": 76.0,
+    "faster": 0.0
+   },
+   "mark_evidence": {
+    "none": 15.635,
+    "opus": 13.005,
+    "mp3": 14.5,
+    "telephone": 13.545,
+    "cut": 13.575,
+    "noise": 6.88,
+    "faster": 2.545
+   },
+   "false_alarms": 0,
+   "dev": {
+    "synthetic": {
+     "similarity": [
+      0.0802479,
+      0.059836,
+      0.0997776
+     ],
+     "letter_errors": [
+      8.73421,
+      7.11385,
+      10.4564
+     ],
+     "sentences": 30
+    },
+    "without the upper band": {
+     "similarity": [
+      0.378202,
+      0.349815,
+      0.404967
+     ],
+     "letter_errors": [
+      10.0779,
+      8.16908,
+      12.0698
+     ],
+     "sentences": 30
+    },
+    "strength 0.0": {
+     "similarity": [
+      0.0930989,
+      0.0712902,
+      0.115736
+     ],
+     "letter_errors": [
+      9.54045,
+      7.68206,
+      11.6147
+     ],
+     "sentences": 30
+    },
+    "strength 0.5": {
+     "similarity": [
+      0.195833,
+      0.163861,
+      0.227682
+     ],
+     "letter_errors": [
+      9.67482,
+      7.89741,
+      11.505
+     ],
+     "sentences": 30
+    },
+    "strength 1.0": {
+     "similarity": [
+      0.382274,
+      0.353424,
+      0.41121
+     ],
+     "letter_errors": [
+      10.696,
+      8.63307,
+      12.9236
+     ],
+     "sentences": 30
+    },
+    "strength 1.5": {
+     "similarity": [
+      0.443068,
+      0.416243,
+      0.467341
+     ],
+     "letter_errors": [
+      12.1204,
+      10.058,
+      14.3302
+     ],
+     "sentences": 30
+    },
+    "sample 2.0": {
+     "similarity": [
+      0.312775,
+      0.267817,
+      0.360127
+     ],
+     "letter_errors": [
+      10.1317,
+      8.38556,
+      11.8767
+     ],
+     "sentences": 30
+    },
+    "sample 4.0": {
+     "similarity": [
+      0.390008,
+      0.357787,
+      0.421273
+     ],
+     "letter_errors": [
+      9.94356,
+      8.35447,
+      11.6171
+     ],
+     "sentences": 30
+    },
+    "sample 8.0": {
+     "similarity": [
+      0.410988,
+      0.38047,
+      0.443991
+     ],
+     "letter_errors": [
+      9.86301,
+      7.78029,
+      12.2324
+     ],
+     "sentences": 20
+    }
+   }
+  },
+  "ory-hin": {
+   "sentences": 250,
+   "similarity": {
+    "other_speaker": [
+     0.26518,
+     0.257322,
+     0.273185
+    ],
+    "same_speaker": [
+     0.712345,
+     0.697827,
+     0.725579
+    ],
+    "synthetic": [
+     0.0699825,
+     0.0629531,
+     0.0772375
+    ],
+    "own": [
+     0.38488,
+     0.374679,
+     0.394291
+    ]
+   },
+   "strangers_accepted": 60.1045,
+   "accepted": {
+    "synthetic": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "own": [
+     96.0,
+     93.6,
+     98.4
+    ]
+   },
+   "identified": {
+    "synthetic": [
+     36.0,
+     30.0,
+     42.0
+    ],
+    "own": [
+     85.6,
+     81.2,
+     89.6
+    ]
+   },
+   "letter_errors": {
+    "synthetic": [
+     8.25523,
+     7.69127,
+     8.82257
+    ],
+    "own": [
+     10.4497,
+     9.68029,
+     11.3024
+    ]
+   },
+   "chrf": {
+    "synthetic": [
+     40.6063,
+     39.186,
+     41.9349
+    ],
+    "own": [
+     40.0842,
+     38.6118,
+     41.4431
+    ]
+   },
+   "with_numbers": 17.2,
+   "unspeakable_letters": 0.179927,
+   "length": 0.88258,
+   "mark_found": {
+    "none": 100.0,
+    "opus": 100.0,
+    "mp3": 100.0,
+    "telephone": 100.0,
+    "cut": 100.0,
+    "noise": 91.6,
+    "faster": 0.0
+   },
+   "mark_evidence": {
+    "none": 16.105,
+    "opus": 12.895,
+    "mp3": 14.655,
+    "telephone": 12.965,
+    "cut": 14.05,
+    "noise": 7.905,
+    "faster": 2.56
+   },
+   "false_alarms": 0,
+   "dev": {
+    "synthetic": {
+     "similarity": [
+      0.080044,
+      0.0692554,
+      0.0911463
+     ],
+     "letter_errors": [
+      8.32447,
+      7.09122,
+      9.67262
+     ],
+     "sentences": 30
+    },
+    "without the upper band": {
+     "similarity": [
+      0.379346,
+      0.352883,
+      0.409031
+     ],
+     "letter_errors": [
+      11.1968,
+      9.46854,
+      13.0516
+     ],
+     "sentences": 30
+    },
+    "strength 0.0": {
+     "similarity": [
+      0.0588095,
+      0.0449601,
+      0.0731107
+     ],
+     "letter_errors": [
+      10.133,
+      8.62019,
+      11.6789
+     ],
+     "sentences": 30
+    },
+    "strength 0.5": {
+     "similarity": [
+      0.118713,
+      0.101497,
+      0.137446
+     ],
+     "letter_errors": [
+      10.3723,
+      9.06706,
+      11.7188
+     ],
+     "sentences": 30
+    },
+    "strength 1.0": {
+     "similarity": [
+      0.379251,
+      0.350842,
+      0.410366
+     ],
+     "letter_errors": [
+      10.7979,
+      9.25847,
+      12.5268
+     ],
+     "sentences": 30
+    },
+    "strength 1.5": {
+     "similarity": [
+      0.365722,
+      0.33061,
+      0.402102
+     ],
+     "letter_errors": [
+      13.2713,
+      11.4078,
+      15.1134
+     ],
+     "sentences": 30
+    },
+    "sample 2.0": {
+     "similarity": [
+      0.328805,
+      0.29204,
+      0.366194
+     ],
+     "letter_errors": [
+      11.6489,
+      9.78438,
+      13.5772
+     ],
+     "sentences": 30
+    },
+    "sample 4.0": {
+     "similarity": [
+      0.381163,
+      0.348955,
+      0.418891
+     ],
+     "letter_errors": [
+      10.9043,
+      9.27311,
+      12.536
+     ],
+     "sentences": 30
+    },
+    "sample 8.0": {
+     "similarity": [
+      0.40501,
+      0.376406,
+      0.437843
+     ],
+     "letter_errors": [
+      10.9214,
+      9.02582,
+      12.6775
+     ],
+     "sentences": 21
+    }
+   }
+  },
+  "hin-asm": {
+   "sentences": 250,
+   "similarity": {
+    "other_speaker": [
+     0.222064,
+     0.216214,
+     0.227954
+    ],
+    "same_speaker": [
+     0.775807,
+     0.765373,
+     0.785927
+    ],
+    "synthetic": [
+     0.111704,
+     0.101726,
+     0.122194
+    ],
+    "own": [
+     0.35461,
+     0.340263,
+     0.367423
+    ]
+   },
+   "strangers_accepted": 41.3366,
+   "accepted": {
+    "synthetic": [
+     4.8,
+     2.4,
+     7.6
+    ],
+    "own": [
+     79.6,
+     74.8,
+     84.4
+    ]
+   },
+   "identified": {
+    "synthetic": [
+     10.0,
+     6.8,
+     13.6
+    ],
+    "own": [
+     59.6,
+     53.99,
+     65.6
+    ]
+   },
+   "letter_errors": {
+    "synthetic": [
+     14.0729,
+     11.2327,
+     17.4151
+    ],
+    "own": [
+     21.4016,
+     18.1606,
+     25.1387
+    ]
+   },
+   "chrf": {
+    "synthetic": [
+     31.9028,
+     30.5373,
+     33.2248
+    ],
+    "own": [
+     30.287,
+     29.0003,
+     31.5034
+    ]
+   },
+   "with_numbers": 14.4,
+   "unspeakable_letters": 0.104236,
+   "length": 0.761595,
+   "mark_found": {
+    "none": 99.6,
+    "opus": 99.6,
+    "mp3": 99.6,
+    "telephone": 99.6,
+    "cut": 98.0,
+    "noise": 57.2,
+    "faster": 0.0
+   },
+   "mark_evidence": {
+    "none": 14.34,
+    "opus": 11.79,
+    "mp3": 13.195,
+    "telephone": 11.885,
+    "cut": 11.99,
+    "noise": 6.25,
+    "faster": 2.58
+   },
+   "false_alarms": 0,
+   "dev": {
+    "synthetic": {
+     "similarity": [
+      0.109355,
+      0.0824479,
+      0.137449
+     ],
+     "letter_errors": [
+      11.7551,
+      10.4155,
+      13.0719
+     ],
+     "sentences": 30
+    },
+    "without the upper band": {
+     "similarity": [
+      0.331445,
+      0.303212,
+      0.362726
+     ],
+     "letter_errors": [
+      19.3662,
+      17.2957,
+      21.5867
+     ],
+     "sentences": 30
+    },
+    "strength 0.0": {
+     "similarity": [
+      0.0589807,
+      0.0344028,
+      0.0854255
+     ],
+     "letter_errors": [
+      15.3846,
+      13.5291,
+      17.0738
+     ],
+     "sentences": 30
+    },
+    "strength 0.5": {
+     "similarity": [
+      0.151656,
+      0.115248,
+      0.191806
+     ],
+     "letter_errors": [
+      17.0368,
+      14.9743,
+      19.2393
+     ],
+     "sentences": 30
+    },
+    "strength 1.0": {
+     "similarity": [
+      0.361067,
+      0.330493,
+      0.394001
+     ],
+     "letter_errors": [
+      19.6371,
+      17.2027,
+      22.1929
+     ],
+     "sentences": 30
+    },
+    "strength 1.5": {
+     "similarity": [
+      0.360523,
+      0.327665,
+      0.397744
+     ],
+     "letter_errors": [
+      24.5666,
+      21.6277,
+      27.598
+     ],
+     "sentences": 30
+    },
+    "sample 2.0": {
+     "similarity": [
+      0.306775,
+      0.27394,
+      0.346446
+     ],
+     "letter_errors": [
+      19.9079,
+      17.772,
+      22.5491
+     ],
+     "sentences": 30
+    },
+    "sample 4.0": {
+     "similarity": [
+      0.334751,
+      0.302099,
+      0.372355
+     ],
+     "letter_errors": [
+      20.5038,
+      17.703,
+      23.8752
+     ],
+     "sentences": 30
+    },
+    "sample 8.0": {
+     "similarity": [
+      0.378415,
+      0.336102,
+      0.421812
+     ],
+     "letter_errors": [
+      18.9384,
+      16.5611,
+      21.1155
+     ],
+     "sentences": 21
+    }
+   }
+  },
+  "hin-ory": {
+   "sentences": 250,
+   "similarity": {
+    "other_speaker": [
+     0.222064,
+     0.216214,
+     0.227954
+    ],
+    "same_speaker": [
+     0.775807,
+     0.765373,
+     0.785927
+    ],
+    "synthetic": [
+     0.112005,
+     0.0984446,
+     0.127376
+    ],
+    "own": [
+     0.403479,
+     0.390338,
+     0.416533
+    ]
+   },
+   "strangers_accepted": 41.3366,
+   "accepted": {
+    "synthetic": [
+     10.8,
+     6.8,
+     14.8
+    ],
+    "own": [
+     92.4,
+     89.2,
+     95.6
+    ]
+   },
+   "identified": {
+    "synthetic": [
+     6.8,
+     4.0,
+     10.0
+    ],
+    "own": [
+     66.0,
+     60.8,
+     71.6
+    ]
+   },
+   "letter_errors": {
+    "synthetic": [
+     10.9788,
+     9.85764,
+     12.2954
+    ],
+    "own": [
+     14.3848,
+     12.7312,
+     16.5299
+    ]
+   },
+   "chrf": {
+    "synthetic": [
+     36.4925,
+     35.2657,
+     37.8185
+    ],
+    "own": [
+     35.71,
+     34.543,
+     37.0569
+    ]
+   },
+   "with_numbers": 15.2,
+   "unspeakable_letters": 0.0826105,
+   "length": 0.926967,
+   "mark_found": {
+    "none": 100.0,
+    "opus": 99.6,
+    "mp3": 100.0,
+    "telephone": 100.0,
+    "cut": 99.6,
+    "noise": 68.4,
+    "faster": 0.0
+   },
+   "mark_evidence": {
+    "none": 15.795,
+    "opus": 13.125,
+    "mp3": 14.45,
+    "telephone": 13.505,
+    "cut": 13.66,
+    "noise": 6.955,
+    "faster": 2.505
+   },
+   "false_alarms": 0,
+   "dev": {
+    "synthetic": {
+     "similarity": [
+      0.12218,
+      0.0832239,
+      0.16332
+     ],
+     "letter_errors": [
+      9.93872,
+      8.14775,
+      11.7582
+     ],
+     "sentences": 30
+    },
+    "without the upper band": {
+     "similarity": [
+      0.413848,
+      0.377475,
+      0.450464
+     ],
+     "letter_errors": [
+      13.749,
+      11.4032,
+      16.1278
+     ],
+     "sentences": 30
+    },
+    "strength 0.0": {
+     "similarity": [
+      0.12252,
+      0.0839573,
+      0.164323
+     ],
+     "letter_errors": [
+      12.1236,
+      10.2064,
+      14.0255
+     ],
+     "sentences": 30
+    },
+    "strength 0.5": {
+     "similarity": [
+      0.218899,
+      0.171091,
+      0.263192
+     ],
+     "letter_errors": [
+      12.7631,
+      10.4982,
+      15.3633
+     ],
+     "sentences": 30
+    },
+    "strength 1.0": {
+     "similarity": [
+      0.419808,
+      0.388489,
+      0.45322
+     ],
+     "letter_errors": [
+      13.6424,
+      11.587,
+      15.6974
+     ],
+     "sentences": 30
+    },
+    "strength 1.5": {
+     "similarity": [
+      0.425191,
+      0.392235,
+      0.459534
+     ],
+     "letter_errors": [
+      15.8806,
+      12.8367,
+      19.6401
+     ],
+     "sentences": 30
+    },
+    "sample 2.0": {
+     "similarity": [
+      0.342712,
+      0.300216,
+      0.386731
+     ],
+     "letter_errors": [
+      13.1362,
+      10.64,
+      15.552
+     ],
+     "sentences": 30
+    },
+    "sample 4.0": {
+     "similarity": [
+      0.404286,
+      0.366859,
+      0.443502
+     ],
+     "letter_errors": [
+      12.7898,
+      10.7829,
+      14.6603
+     ],
+     "sentences": 30
+    },
+    "sample 8.0": {
+     "similarity": [
+      0.436281,
+      0.399645,
+      0.476101
+     ],
+     "letter_errors": [
+      13.1297,
+      11.1273,
+      15.0988
+     ],
+     "sentences": 21
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+# The versions that the published results were made with: pip install -c constraints.txt .
+ctranslate2==4.9.5
+huggingface_hub==2.9.0
+indic_numtowords==1.1.0
+jiwer==4.0.0
+matplotlib==3.11.2
+numpy==2.6.0
+pyarrow==27.0.0
+pytest==9.2.0
+ruff==0.17.8
+sacrebleu==2.6.0
+safetensors==0.8.0
+scipy==1.18.1
+sentencepiece==0.2.3
+soundfile==0.14.0
+tokenizers==0.23.3
+torch==2.16.0
+transformers==5.27.1

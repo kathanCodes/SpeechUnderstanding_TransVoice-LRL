@@ -1,0 +1,24 @@
+name: Install
+description: Python, PyTorch for the processor and this package
+
+inputs:
+  python-version:
+    default: "3.14"
+  extras:
+    description: Optional parts of the package, such as [dev]
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: pip
+        cache-dependency-path: |
+          pyproject.toml
+          constraints.txt
+    - shell: bash
+      run: |
+        pip install -c constraints.txt torch --index-url https://download.pytorch.org/whl/cpu
+        pip install -c constraints.txt -e ".${{ inputs.extras }}"

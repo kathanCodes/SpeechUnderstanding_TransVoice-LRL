@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TransVoice: your voice in another language</title>
+    <meta
+      name="description"
+      content="Speech translation between Hindi, Assamese and Odia that keeps the speaker's voice. Listen to examples and check recordings for the inaudible mark."
+    />
+    <meta property="og:title" content="TransVoice: your voice in another language" />
+    <meta
+      property="og:description"
+      content="Speech translation between Hindi, Assamese and Odia that keeps the speaker's voice."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kathan-transvoice.vercel.app/" />
+    <link rel="canonical" href="https://kathan-transvoice.vercel.app/" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="weave" aria-hidden="true"></div>
+    <header>
+      <nav aria-label="Project">
+        <strong>TransVoice</strong>
+        <span>
+          <a href="https://github.com/kathanCodes/SpeechUnderstanding_TransVoice-LRL">Code</a>
+          <a href="https://github.com/kathanCodes/SpeechUnderstanding_TransVoice-LRL/blob/main/docs/REPORT.md"
+            >Report</a
+          >
+        </span>
+      </nav>
+      <h1>Your voice, in&nbsp;another&nbsp;language</h1>
+      <p class="scripts" title="“Your voice” in Assamese, Odia and Hindi">
+        <span lang="as">আপোনাৰ মাত</span>
+        <span lang="or">ଆପଣଙ୍କ ସ୍ୱର</span>
+        <span lang="hi">आपकी आवाज़</span>
+      </p>
+      <p class="lead">
+        TransVoice listens to a recording in Assamese, Odia or Hindi, translates it, and says the translation
+        in the voice of the person who spoke. All of it was made without training a new network, from parts
+        that run on an ordinary computer.
+      </p>
+    </header>
+
+    <main>
+      <section aria-labelledby="listen">
+        <h2 id="listen">Listen</h2>
+        <fieldset id="directions" class="switch">
+          <legend>From one language into another</legend>
+        </fieldset>
+        <fieldset id="sentences">
+          <legend>What is said, in English</legend>
+        </fieldset>
+        <div class="pair" id="pair" hidden>
+          <article class="card" id="original">
+            <h3><span data-language></span> <small>recording</small></h3>
+            <div class="player"></div>
+            <dl>
+              <dt>What was said</dt>
+              <dd data-said></dd>
+              <dt>What was understood</dt>
+              <dd data-heard></dd>
+            </dl>
+          </article>
+          <article class="card" id="translation">
+            <h3><span data-language></span> <small>synthetic speech</small></h3>
+            <div class="player"></div>
+            <fieldset class="switch" id="voice">
+              <legend>Voice</legend>
+              <label><input type="radio" name="voice" value="own" checked /><span>The speaker’s</span></label>
+              <label><input type="radio" name="voice" value="standard" /><span>Standard</span></label>
+            </fieldset>
+            <p class="hint" data-similarity></p>
+            <dl>
+              <dt>Translation</dt>
+              <dd data-translation></dd>
+              <dt>Translation by a person</dt>
+              <dd data-reference></dd>
+            </dl>
+          </article>
+        </div>
+        <p id="failed" role="alert" hidden>The examples could not be loaded. Please reload the page.</p>
+      </section>
+
+      <section aria-labelledby="check">
+        <h2 id="check">Real or synthetic?</h2>
+        <p>
+          Speech in a real person’s voice must be recognisable as synthetic. So every translation carries a
+          mark: thousands of tiny changes in loudness that nobody hears, in a pattern that only makes sense to
+          someone who knows it. It survives MP3, messengers and telephone quality. Try it with the example
+          above, or with any file. Nothing is uploaded.
+        </p>
+        <div class="checks">
+          <button type="button" data-check="original">Check the recording</button>
+          <button type="button" data-check="translation">Check the translation</button>
+          <label class="file"><input type="file" id="file" accept="audio/*" />Check a file…</label>
+        </div>
+        <div class="verdict" id="verdict" role="status" hidden>
+          <p><strong></strong> <span></span></p>
+          <div class="meter" role="img"><i></i><b></b></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="results">
+        <h2 id="results">How good is it?</h2>
+        <p>Measured on 250 sentences for each direction that no setting was tuned on:</p>
+        <ul class="facts">
+          <li><strong>⅓ fewer</strong> wrong words, thanks to a language model that learns in seconds</li>
+          <li><strong>+2 to +8</strong> points of chrF++ compared with SeamlessM4T medium, a single large network</li>
+          <li><strong>0.1 → 0.38</strong> similarity to the speaker, where the same person reaches about 0.75</li>
+          <li><strong>99.8 %</strong> of the marks found after compression as in messengers, no false alarm</li>
+        </ul>
+        <p>
+          It is a research project with clear limits. Translations are often imperfect, as the third example of
+          each direction shows, and the speaker’s voice makes Assamese speech harder to understand. The
+          <a href="https://github.com/kathanCodes/SpeechUnderstanding_TransVoice-LRL/blob/main/docs/REPORT.md"
+            >report</a
+          >
+          has all numbers.
+        </p>
+      </section>
+
+      <section aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Listen</h3>
+            <p>
+              Meta’s MMS network gives a probability for every letter, 50 times per second. A beam search turns
+              them into eight possible transcripts. It is guided by a model of letter sequences that learned from
+              Wikipedia within seconds.
+            </p>
+          </li>
+          <li>
+            <h3>Translate and vote</h3>
+            <p>
+              NLLB-200 translates each transcript in four ways. The winner is the version that agrees most with
+              the other 31. Measured honestly, this vote helps only a little.
+            </p>
+          </li>
+          <li>
+            <h3>Speak</h3>
+            <p>
+              Numbers and abbreviations become words first, because the synthetic voices can’t read them. Then
+              an MMS voice reads the translation.
+            </p>
+          </li>
+          <li>
+            <h3>Change the voice</h3>
+            <p>
+              A network that can run in both directions removes the synthetic voice and, running backwards, puts
+              the speaker’s voice in. All it needs is the recording itself.
+            </p>
+          </li>
+          <li>
+            <h3>Mark</h3>
+            <p>Last, the inaudible mark is added.</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        The recordings are from
+        <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> by Google (<a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          >CC BY 4.0</a
+        >), shortened and adjusted in loudness. The synthetic speech says translations of the same sentences. It
+        was made for research with models for
+        <a href="https://creativecommons.org/licenses/by-nc/4.0/">non-commercial use</a>.
+      </p>
+      <p>
+        A project by <a href="https://github.com/kathanCodes">Kathan Zula</a> ·
+        <a href="https://kathan-portfolio-six.vercel.app">Portfolio</a>
+      </p>
+    </footer>
+  </body>
+</html>

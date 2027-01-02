@@ -1,0 +1,20 @@
+{
+  "listening": {
+    "asm": {
+      "lm_weight": 0.7,
+      "bonus": 1.5
+    },
+    "ory": {
+      "lm_weight": 0.7,
+      "bonus": 2.0
+    },
+    "hin": {
+      "lm_weight": 0.7,
+      "bonus": 2.0
+    }
+  },
+  "voting": {
+    "transcripts": 10.0,
+    "translations": 0.02
+  }
+}
